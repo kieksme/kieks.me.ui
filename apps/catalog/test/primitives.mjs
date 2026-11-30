@@ -36,7 +36,21 @@ try{
  console.log('PASS independent native dialogs, Escape and focus return');
  await open('copy-button');await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copied=text}}}));await page.getByRole('button',{name:'Kurskennung kopieren',exact:true}).click();await page.getByText('Kopiert.',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.__copied),'synthetic-course-reference');await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('denied')}}}));await page.getByRole('button',{name:'Weitere Kennung kopieren',exact:true}).click();await page.getByText('Kopieren nicht möglich.',{exact:true}).waitFor();assert.equal(await page.getByText('Kopiert.',{exact:true}).count(),1);
  console.log('PASS independent copy feedback for success and denied clipboard');
- await open('theme-toggle');await page.getByLabel('Farbdarstellung',{exact:true}).selectOption('dark');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');assert.equal(await page.getByLabel('Weitere Farbdarstellung',{exact:true}).inputValue(),'dark');await page.getByLabel('Weitere Farbdarstellung',{exact:true}).selectOption('light');assert.equal(await page.getByLabel('Farbdarstellung',{exact:true}).inputValue(),'light');assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),false);
+ await open('theme-toggle');
+ const theme=page.getByRole('group',{name:'Farbdarstellung',exact:true});
+ const other=page.getByRole('group',{name:'Weitere Farbdarstellung',exact:true});
+ await theme.getByRole('button',{name:'Dunkel',exact:true}).click();
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ assert.equal(await other.getByRole('button',{name:'Dunkel',exact:true}).getAttribute('aria-pressed'),'true');
+ await other.getByRole('button',{name:'Hell',exact:true}).focus();await page.keyboard.press('Space');
+ assert.equal(await theme.getByRole('button',{name:'Hell',exact:true}).getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),false);
+ await theme.getByRole('button',{name:'System',exact:true}).click();
+ await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+ assert.equal(await theme.locator('[aria-pressed=true]').count(),1);
+ for(const button of await theme.getByRole('button').all()){const box=await button.boundingBox();assert.ok(box.width>=44&&box.height>=44);}
+
  console.log('PASS multiple theme toggles remain synchronised');
  await open('card-variants','brand');assert.equal(await page.locator('.ui-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(30, 42, 69)');assert.equal(await page.getByRole('heading').count(),1);assert.equal(await page.getByRole('link',{name:'Kurs ansehen'}).count(),1);
  await open('card-variants','kompakt');assert.equal(await page.locator('.ui-card').evaluate(el=>getComputedStyle(el).padding),'16px');assert.equal(await page.locator('.ui-card').evaluate(el=>getComputedStyle(el).boxShadow),'none');
