@@ -25,3 +25,5 @@ Website-compatible components are available from `@kieksme/kieksme-astro/website
 See the repository's `docs/primitive-api.md` and `docs/website-extraction.md` for props, slots, CSS layer integration, asset provenance and migration constraints. Examples in the Astrobook catalog cover light/dark, errors, disabled/hidden states, and Card/Button variants. Authentication, data loading and quiz decisions remain consumer responsibilities.
 
 ThemeToggle supports `variant="selection"` (sun/moon/computer) and `variant="button"` (compact light/dark switch) through one shared controller. Persistence is opt-in. Existing site preferences can use `persist storageKey="theme" defaultMode="system"`. The compact variant supports localized action labels, an `icon` slot and `unstyled` for preserving an existing header's exact classes.
+
+Use `themeAttribute={false}` for a legacy site whose theme CSS is driven exclusively by the `.dark` class; this prevents data-theme selectors from overriding existing site variables.

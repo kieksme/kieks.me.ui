@@ -3,18 +3,18 @@ import ThemeIcon from './_ThemeIcon.astro';
 interface Props {
   label?: string; persist?: boolean; storageKey?: string; class?: string;
   variant?: 'selection' | 'button'; defaultMode?: 'light' | 'dark' | 'system';
-  unstyled?: boolean; iconClass?: string; lightLabel?: string; darkLabel?: string;
+  unstyled?: boolean; iconClass?: string; lightLabel?: string; darkLabel?: string; themeAttribute?: boolean;
 }
 const {
   label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme', class: className = '',
   variant = 'selection', defaultMode, unstyled = false, iconClass,
-  lightLabel = 'Hellmodus aktivieren', darkLabel = 'Dunkelmodus aktivieren',
+  lightLabel = 'Hellmodus aktivieren', darkLabel = 'Dunkelmodus aktivieren', themeAttribute = true,
 } = Astro.props;
 const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }, { mode: 'system', name: 'System' }] as const;
 ---
 <div class:list={['ui-theme-toggle', variant === 'selection' && className]}
   role={variant === 'selection' ? 'group' : undefined} aria-label={variant === 'selection' ? label : undefined}
-  data-ui-theme-toggle data-persist={persist ? 'true' : 'false'} data-storage-key={storageKey} data-default-mode={defaultMode}>
+  data-ui-theme-toggle data-persist={persist ? 'true' : 'false'} data-storage-key={storageKey} data-default-mode={defaultMode} data-theme-attribute={themeAttribute ? 'true' : 'false'}>
   {variant === 'button' ? <button type="button" class:list={['ui-theme-button', unstyled && 'ui-theme-unstyled', className]}
     data-ui-theme-flip data-light-label={lightLabel} data-dark-label={darkLabel} aria-label={darkLabel} title={darkLabel}>
     <slot name="icon">
@@ -47,16 +47,18 @@ const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }
       document.querySelectorAll<HTMLButtonElement>('[data-ui-theme-toggle] [data-ui-theme-mode]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.uiThemeMode === mode));
       });
-      const theme = document.documentElement.dataset.theme || (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      const theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
       document.querySelectorAll<HTMLButtonElement>('[data-ui-theme-flip]').forEach(button => {
         const label = theme === 'dark' ? button.dataset.lightLabel! : button.dataset.darkLabel!;
         button.setAttribute('aria-label', label); button.title = label;
         button.querySelectorAll<HTMLElement>('[data-ui-theme-icon]').forEach(icon => { icon.hidden = icon.dataset.uiThemeIcon !== theme; });
       });
     }
-    function apply(mode: string, persist: boolean, key: string) {
+    function apply(mode: string, persist: boolean, key: string, themeAttribute = true) {
       const dark = mode === 'dark' || (mode === 'system' && system.matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      if (themeAttribute) document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      else document.documentElement.removeAttribute('data-theme');
+      document.documentElement.dataset.uiThemeAttribute = String(themeAttribute);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.dataset.uiThemeMode = mode; sync(mode);
       if (persist) { try { localStorage.setItem(key, mode); } catch {} }
@@ -70,18 +72,18 @@ const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }
       if (!mode && toggle.dataset.persist === 'true') { try { mode = localStorage.getItem(key) || undefined; } catch {} }
       if (!valid(mode)) mode = toggle.dataset.defaultMode || document.documentElement.dataset.theme || (document.documentElement.classList.contains('dark') ? 'dark' : 'system');
       if (!valid(mode)) mode = 'system';
-      if (!document.documentElement.dataset.uiThemeMode) apply(mode, false, key); else sync(mode);
+      if (!document.documentElement.dataset.uiThemeMode) apply(mode, false, key, toggle.dataset.themeAttribute !== 'false'); else sync(mode);
       toggle.addEventListener('click', event => {
         const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-ui-theme-mode], [data-ui-theme-flip]') : null;
         if (!button || !toggle.contains(button)) return;
         const selected = button.hasAttribute('data-ui-theme-flip')
           ? (document.documentElement.classList.contains('dark') ? 'light' : 'dark') : button.dataset.uiThemeMode;
-        if (valid(selected)) apply(selected, toggle.dataset.persist === 'true', key);
+        if (valid(selected)) apply(selected, toggle.dataset.persist === 'true', key, toggle.dataset.themeAttribute !== 'false');
       });
     });
     if (!document.documentElement.dataset.uiThemeListener) {
       document.documentElement.dataset.uiThemeListener = 'true';
-      system.addEventListener('change', () => { if (document.documentElement.dataset.uiThemeMode === 'system') apply('system', false, ''); });
+      system.addEventListener('change', () => { if (document.documentElement.dataset.uiThemeMode === 'system') apply('system', false, '', document.documentElement.dataset.uiThemeAttribute !== 'false'); });
     }
   }
   initialiseThemeToggles(); document.addEventListener('astro:page-load', initialiseThemeToggles);
