@@ -23,7 +23,7 @@ Import components from `@kieksme/kieksme-astro/components/<Name>`. Consumers loa
 | EmptyState | required `title`, optional `description`, `class`; default and `actions` slots |
 | PrevNextNavigation | optional `previous`/`next` `{href,label}`, `label='Seitennavigation'`, `class` |
 | MetadataList | `items:{label:string,value:string}[]`, optional `class` |
-| ThemeToggle | `label='Farbdarstellung'`, `persist=false`, `storageKey='kieksme-theme'`, optional `class`; three icon buttons (sun/light, moon/dark, computer/system), accessible group label, pressed state, tooltips and 44px targets. Changes root data-theme and .dark; dispatches ui:theme-change. |
+| ThemeToggle | `label='Farbdarstellung'`, `persist=false`, `storageKey='kieksme-theme'`, optional `class`; `variant=selection` with three icon buttons (sun/light, moon/dark, computer/system), or `variant=button` as a compact light/dark toggle; `defaultMode`, localized `lightLabel`/`darkLabel`, optional icon slot, `unstyled` for existing headers, and `themeAttribute=false` for legacy class-only styling; accessible group label, pressed state, tooltips and 44px targets. Changes root data-theme and .dark; dispatches ui:theme-change. |
 | Dialog | required unique `id`, `title`, optional `triggerLabel='Öffnen'`, `closeLabel='Schließen'`, `class`; default slot inside dialog, trigger slot text only |
 | CopyButton | required `value`, optional `label='Kopieren'`, `successMessage='Kopiert.'`, `errorMessage='Kopieren nicht möglich.'`, `class` |
 

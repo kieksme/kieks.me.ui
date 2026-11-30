@@ -49,6 +49,8 @@ try{
  await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
  assert.equal(await theme.locator('[aria-pressed=true]').count(),1);
+ await page.getByRole('button',{name:'Dunkelmodus aktivieren',exact:true}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ await page.getByRole('button',{name:'Hellmodus aktivieren',exact:true}).focus();await page.keyboard.press('Enter');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
  for(const button of await theme.getByRole('button').all()){const box=await button.boundingBox();assert.ok(box.width>=44&&box.height>=44);}
 
  console.log('PASS multiple theme toggles remain synchronised');
