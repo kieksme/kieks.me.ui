@@ -1,25 +1,28 @@
 ---
-interface Props { label?: string; persist?: boolean; storageKey?: string; class?: string }
-const { label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme', class: className = '' } = Astro.props;
+import ThemeIcon from './_ThemeIcon.astro';
+interface Props {
+  label?: string; persist?: boolean; storageKey?: string; class?: string;
+  variant?: 'selection' | 'button'; defaultMode?: 'light' | 'dark' | 'system';
+  unstyled?: boolean; iconClass?: string; lightLabel?: string; darkLabel?: string;
+}
+const {
+  label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme', class: className = '',
+  variant = 'selection', defaultMode, unstyled = false, iconClass,
+  lightLabel = 'Hellmodus aktivieren', darkLabel = 'Dunkelmodus aktivieren',
+} = Astro.props;
+const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }, { mode: 'system', name: 'System' }] as const;
 ---
-<div class:list={['ui-theme-toggle', className]} role="group" aria-label={label}
-  data-ui-theme-toggle data-persist={persist ? 'true' : 'false'} data-storage-key={storageKey}>
-  <button type="button" class="ui-theme-choice" data-ui-theme-mode="light" aria-label="Hell" title="Hell" aria-pressed="false">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-    </svg>
-  </button>
-  <button type="button" class="ui-theme-choice" data-ui-theme-mode="dark" aria-label="Dunkel" title="Dunkel" aria-pressed="false">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-    </svg>
-  </button>
-  <button type="button" class="ui-theme-choice" data-ui-theme-mode="system" aria-label="System" title="System" aria-pressed="true">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8m-4-4v4" />
-    </svg>
-  </button>
+<div class:list={['ui-theme-toggle', variant === 'selection' && className]}
+  role={variant === 'selection' ? 'group' : undefined} aria-label={variant === 'selection' ? label : undefined}
+  data-ui-theme-toggle data-persist={persist ? 'true' : 'false'} data-storage-key={storageKey} data-default-mode={defaultMode}>
+  {variant === 'button' ? <button type="button" class:list={['ui-theme-button', unstyled && 'ui-theme-unstyled', className]}
+    data-ui-theme-flip data-light-label={lightLabel} data-dark-label={darkLabel} aria-label={darkLabel} title={darkLabel}>
+    <slot name="icon">
+      <span data-ui-theme-icon="light"><ThemeIcon mode="light" class={iconClass} /></span>
+      <span data-ui-theme-icon="dark" hidden><ThemeIcon mode="dark" class={iconClass} /></span>
+    </slot>
+  </button> : modes.map(({ mode, name }) => <button type="button" class="ui-theme-choice" data-ui-theme-mode={mode}
+    aria-label={name} title={name} aria-pressed={mode === 'system' ? 'true' : 'false'}><ThemeIcon mode={mode} /></button>)}
 </div>
 <style>
   .ui-theme-toggle { display: inline-flex; align-items: center; gap: 4px; }
@@ -28,8 +31,12 @@ const { label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme'
     border-radius: 0; background: var(--surface); color: var(--text-primary); cursor: pointer; }
   .ui-theme-choice:hover { border-color: var(--text-link); }
   .ui-theme-choice[aria-pressed=true] { border-color: var(--text-primary); background: var(--text-primary); color: var(--surface); }
-  .ui-theme-choice:focus-visible { outline: 3px solid var(--text-link); outline-offset: 3px; }
-  .ui-theme-choice svg { flex-shrink: 0; }
+  .ui-theme-choice:focus-visible, .ui-theme-button:focus-visible { outline: 3px solid var(--text-link); outline-offset: 3px; }
+  .ui-theme-button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .ui-theme-button:not(.ui-theme-unstyled) { box-sizing: border-box; min-width: 44px; min-height: 44px;
+    border: 3px solid var(--ink); padding: 8px; background: var(--pop-aqua); color: var(--pop-navy);
+    box-shadow: 4px 4px 0 var(--pop-fuchsia); }
+  .ui-theme-toggle [hidden] { display: none !important; }
 </style>
 <script>
   function initialiseThemeToggles() {
@@ -40,13 +47,18 @@ const { label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme'
       document.querySelectorAll<HTMLButtonElement>('[data-ui-theme-toggle] [data-ui-theme-mode]').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.uiThemeMode === mode));
       });
+      const theme = document.documentElement.dataset.theme || (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      document.querySelectorAll<HTMLButtonElement>('[data-ui-theme-flip]').forEach(button => {
+        const label = theme === 'dark' ? button.dataset.lightLabel! : button.dataset.darkLabel!;
+        button.setAttribute('aria-label', label); button.title = label;
+        button.querySelectorAll<HTMLElement>('[data-ui-theme-icon]').forEach(icon => { icon.hidden = icon.dataset.uiThemeIcon !== theme; });
+      });
     }
     function apply(mode: string, persist: boolean, key: string) {
       const dark = mode === 'dark' || (mode === 'system' && system.matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.classList.toggle('dark', dark);
-      document.documentElement.dataset.uiThemeMode = mode;
-      sync(mode);
+      document.documentElement.dataset.uiThemeMode = mode; sync(mode);
       if (persist) { try { localStorage.setItem(key, mode); } catch {} }
       document.dispatchEvent(new CustomEvent('ui:theme-change', { detail: { mode, theme: dark ? 'dark' : 'light' } }));
     }
@@ -56,23 +68,21 @@ const { label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme'
       const key = toggle.dataset.storageKey!;
       let mode = document.documentElement.dataset.uiThemeMode;
       if (!mode && toggle.dataset.persist === 'true') { try { mode = localStorage.getItem(key) || undefined; } catch {} }
-      if (!valid(mode)) mode = document.documentElement.dataset.theme || (document.documentElement.classList.contains('dark') ? 'dark' : 'system');
+      if (!valid(mode)) mode = toggle.dataset.defaultMode || document.documentElement.dataset.theme || (document.documentElement.classList.contains('dark') ? 'dark' : 'system');
       if (!valid(mode)) mode = 'system';
-      if (!document.documentElement.dataset.uiThemeMode) apply(mode, false, key);
-      else sync(mode);
+      if (!document.documentElement.dataset.uiThemeMode) apply(mode, false, key); else sync(mode);
       toggle.addEventListener('click', event => {
-        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-ui-theme-mode]') : null;
-        const selected = button?.dataset.uiThemeMode;
-        if (button && toggle.contains(button) && valid(selected)) apply(selected, toggle.dataset.persist === 'true', key);
+        const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-ui-theme-mode], [data-ui-theme-flip]') : null;
+        if (!button || !toggle.contains(button)) return;
+        const selected = button.hasAttribute('data-ui-theme-flip')
+          ? (document.documentElement.classList.contains('dark') ? 'light' : 'dark') : button.dataset.uiThemeMode;
+        if (valid(selected)) apply(selected, toggle.dataset.persist === 'true', key);
       });
     });
     if (!document.documentElement.dataset.uiThemeListener) {
       document.documentElement.dataset.uiThemeListener = 'true';
-      system.addEventListener('change', () => {
-        if (document.documentElement.dataset.uiThemeMode === 'system') apply('system', false, '');
-      });
+      system.addEventListener('change', () => { if (document.documentElement.dataset.uiThemeMode === 'system') apply('system', false, ''); });
     }
   }
-  initialiseThemeToggles();
-  document.addEventListener('astro:page-load', initialiseThemeToggles);
+  initialiseThemeToggles(); document.addEventListener('astro:page-load', initialiseThemeToggles);
 </script>
