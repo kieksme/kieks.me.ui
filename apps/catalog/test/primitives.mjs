@@ -25,6 +25,12 @@ try{
  await open('text-input','deaktiviert');assert.equal(await page.getByLabel('E-Mail').isDisabled(),true);
  await open('select');assert.equal(await page.getByLabel('Kursart').inputValue(),'online');await page.getByLabel('Kursart').selectOption('self');assert.equal(await page.getByLabel('Kursart').inputValue(),'self');
  await open('radio-group');const selected=page.getByLabel('Online mit Referent');await selected.focus();await page.keyboard.press('ArrowDown');assert.equal(await page.getByLabel('Selbstlernen').isChecked(),true);
+ assert.equal(await selected.evaluate(el=>getComputedStyle(el).appearance),'none');
+ assert.equal(await selected.evaluate(el=>getComputedStyle(el).width),'24px');
+ await page.emulateMedia({forcedColors:'active'});assert.equal(await selected.evaluate(el=>getComputedStyle(el).appearance),'auto');await page.emulateMedia({forcedColors:'none'});
+ await open('contrast-toggle');const contrast=page.getByRole('button',{name:'Hoher Kontrast',exact:true});await contrast.focus();await page.keyboard.press('Space');
+ assert.equal(await contrast.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('html').getAttribute('data-contrast'),'high');await page.reload();assert.equal(await page.getByRole('button',{name:'Hoher Kontrast',exact:true}).getAttribute('aria-pressed'),'true');
+
  await open('checkbox');await page.getByLabel('PDF-Unterlagen hinzufügen').check();assert.equal(await page.getByLabel('PDF-Unterlagen hinzufügen').isChecked(),true);
  console.log('PASS native disabled/select/radio/checkbox behaviour');
  await open('status-message');assert.equal(await page.getByRole('alert').count(),1);assert.equal(await page.getByRole('status').count(),2);
