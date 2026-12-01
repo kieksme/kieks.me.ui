@@ -27,3 +27,5 @@ See the repository's `docs/primitive-api.md` and `docs/website-extraction.md` fo
 ThemeToggle supports `variant="selection"` (sun/moon/computer) and `variant="button"` (compact light/dark switch) through one shared controller. Persistence is opt-in. Existing site preferences can use `persist storageKey="theme" defaultMode="system"`. The compact variant supports localized action labels, an `icon` slot and `unstyled` for preserving an existing header's exact classes.
 
 Use `themeAttribute={false}` for a legacy site whose theme CSS is driven exclusively by the `.dark` class; this prevents data-theme selectors from overriding existing site variables.
+
+`RadioOption` is the reusable native radio answer component used by `RadioGroup`. It supports labels, required/disabled/error states and described-by hints. `ContrastToggle` exposes a persistent pressed state and the root `data-contrast` preference; consumers supply their high-contrast color tokens. Both preserve native keyboard behavior and forced-color support.

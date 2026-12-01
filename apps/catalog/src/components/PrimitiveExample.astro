@@ -8,6 +8,7 @@ import TextInput from '@kieksme/kieksme-astro/components/TextInput';
 import Textarea from '@kieksme/kieksme-astro/components/Textarea';
 import Select from '@kieksme/kieksme-astro/components/Select';
 import Checkbox from '@kieksme/kieksme-astro/components/Checkbox';
+import ContrastToggle from '@kieksme/kieksme-astro/components/ContrastToggle';
 import RadioGroup from '@kieksme/kieksme-astro/components/RadioGroup';
 import StatusMessage from '@kieksme/kieksme-astro/components/StatusMessage';
 import Progress from '@kieksme/kieksme-astro/components/Progress';
@@ -32,6 +33,7 @@ const options=[{value:'on-site',label:'Vor Ort'},{value:'online',label:'Online m
  {kind==='Textarea'&&<FormField id="question" label="Deine Frage"><Textarea id="question" name="question" rows={4} disabled={disabled} value="Wie funktioniert die Lernkontrolle?"/></FormField>}
  {kind==='Select'&&<FormField id="format" label="Kursart"><Select id="format" name="format" options={options} value="online" disabled={disabled}/></FormField>}
  {kind==='Checkbox'&&<Checkbox id="materials" name="materials" label="PDF-Unterlagen hinzufügen" hint="Optionales Zusatzpaket." disabled={disabled}/>}
+ {kind==='ContrastToggle'&&<ContrastToggle/>}
  {kind==='RadioGroup'&&<RadioGroup id="delivery" name="delivery" label="Wie möchtest du lernen?" options={options} value="online" required disabled={disabled}/>}
  {kind==='StatusMessage'&&<div class="primitive-stack"><StatusMessage variant="info" message="Deine Anmeldung wird geprüft."/><StatusMessage variant="success" message="Dein Platz ist reserviert."/><StatusMessage variant="error" message="Bitte prüfe deine Angaben."/></div>}
  {kind==='Progress'&&<Progress id="course-progress" value={progressValue} max={progressMax} label="Beantwortete Fragen"/>}

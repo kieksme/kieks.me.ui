@@ -16,3 +16,15 @@
 @media(prefers-reduced-motion:reduce){.ui-text-link-arrow{transition:none;transform:none!important}}
 /* Native hidden must win over authored display rules. */
 :is(.ui-button,.ui-text-link,.ui-input,.ui-textarea,.ui-select,.ui-card,.ui-progress,.ui-progress-wrap,.ui-status)[hidden]:not([hidden="until-found"]){display:none!important}
+
+/* Native radio semantics and keyboard behavior with an explicit brand treatment. */
+.ui-radio-option {box-sizing:border-box;align-items:center;gap:1rem;padding:.85rem 1rem;margin-block:.5rem;border:2px solid var(--text-secondary);background:var(--surface);min-height:48px}
+.ui-radio-option:has(.ui-radio-control:checked) {border-color:var(--text-primary);background:var(--note-bg);box-shadow:3px 3px 0 var(--pop-aqua)}
+.ui-radio-control {appearance:none;-webkit-appearance:none;display:grid;place-items:center;box-sizing:border-box;flex:0 0 1.5rem;width:1.5rem;height:1.5rem;margin:0;border:2px solid currentColor;border-radius:50%;color:var(--text-primary);background:var(--surface);cursor:inherit}
+.ui-radio-control::before {content:'';width:.75rem;height:.75rem;border-radius:50%;background:currentColor;transform:scale(0)}
+.ui-radio-control:checked::before {transform:scale(1)}
+.ui-radio-label {min-width:0;overflow-wrap:anywhere}
+.ui-contrast-toggle {min-height:48px;padding:.65rem .85rem;border:2px solid var(--text-primary);background:var(--surface);color:var(--text-primary);font:700 1rem/1.3 'Hanken Grotesk',Arial,sans-serif;cursor:pointer}
+.ui-contrast-toggle[aria-pressed=true] {border-width:3px;text-decoration:underline;text-underline-offset:.2em}
+.ui-contrast-toggle:focus-visible {outline:3px solid var(--text-link);outline-offset:4px}
+@media (forced-colors:active) {.ui-radio-control {appearance:auto;forced-color-adjust:auto}.ui-radio-control::before {display:none}.ui-radio-option:has(.ui-radio-control:checked) {outline:2px solid Highlight;box-shadow:none}.ui-contrast-toggle {forced-color-adjust:auto}}

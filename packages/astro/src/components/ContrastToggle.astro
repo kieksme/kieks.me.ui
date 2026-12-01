@@ -1,0 +1,21 @@
+---
+interface Props {storageKey?: string; class?: string}
+const { storageKey = 'kieksme-contrast', class: className } = Astro.props;
+---
+<button type="button" class:list={['ui-contrast-toggle',className]} data-ui-contrast-toggle data-storage-key={storageKey} aria-pressed="false">Hoher Kontrast</button>
+<script>
+  const controls = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ui-contrast-toggle]'));
+  const sync = (high: boolean) => {
+    document.documentElement.dataset.contrast = high ? 'high' : 'normal';
+    controls.forEach(button => button.setAttribute('aria-pressed',String(high)));
+  };
+  let high = document.documentElement.dataset.contrast === 'high';
+  try { high = localStorage.getItem(controls[0]?.dataset.storageKey || 'kieksme-contrast') === 'high'; } catch { /* Use the current document state. */ }
+  sync(high);
+  controls.forEach(button => button.addEventListener('click', () => {
+    const high = document.documentElement.dataset.contrast !== 'high';
+    sync(high);
+    try { localStorage.setItem(button.dataset.storageKey || 'kieksme-contrast', high ? 'high' : 'normal'); } catch { /* The control also works without storage. */ }
+  }));
+  window.addEventListener('storage', event => { if (controls.some(button => button.dataset.storageKey === event.key)) sync(event.newValue === 'high'); });
+</script>

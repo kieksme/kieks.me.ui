@@ -1,0 +1,21 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  value: string;
+  label: string;
+  checked?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  invalid?: boolean;
+  describedBy?: string;
+  class?: string;
+}
+const { id, name, value, label, checked, required, disabled, invalid, describedBy, class: className } = Astro.props;
+---
+<label class:list={['ui-radio-option', className]} for={id}>
+  <input class="ui-radio-control" type="radio" id={id} name={name} value={value}
+    checked={checked} required={required} disabled={disabled}
+    aria-invalid={invalid ? 'true' : undefined} aria-describedby={describedBy} />
+  <span class="ui-radio-label" data-ui-radio-label>{label}</span>
+</label>
