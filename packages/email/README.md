@@ -29,6 +29,7 @@ Das Paket versendet nichts. Empfänger, Freigabe und Berechtigungen gehören in 
 - **Systemschrift als Fallback.** Hanken Grotesk und Source Sans 3 erscheinen nur, wenn sie installiert sind, sonst Arial.
 - **Eingaben sind reiner Text.** HTML wird maskiert, Steuerzeichen werden abgelehnt, Links müssen HTTPS sein (HTTP nur für localhost). Fehlermeldungen enthalten den Link nicht, weil er ein Token tragen kann.
 - **Dark Mode** über `prefers-color-scheme` und die Outlook-Selektoren `data-ogsc`/`data-ogsb`. Einige Clients färben trotzdem selbst um.
+- **Dunkle Flächen zusätzlich als Verlauf.** Outlook für Mac übernimmt die dunklen Farben und hellt danach jede `background-color` auf dasselbe Grau auf (gemessen an einem Screenshot). Bilder lässt es in Ruhe, deshalb liegen die Flächen noch einmal als `linear-gradient` auf Zellen ohne eigene Hintergrundfarbe. Der Button bleibt bewusst außen vor: Outlook hellt auch seinen Text auf, auf Aqua wäre der unlesbar. Dort erscheint er dunkelgrün mit Aqua-Rahmen.
 
 ## Entwickeln
 
@@ -38,6 +39,7 @@ Im Repositoryroot `npm ci --ignore-scripts`, dann in `packages/email`:
 npm run lint
 npm run typecheck
 npm test
+npm run test:browser   # Dark Mode in Chromium, inklusive nachgestellter Outlook-Umfärbung
 npm run preview   # schreibt preview/action.html und action.txt mit Beispieldaten
 npm run build
 ```

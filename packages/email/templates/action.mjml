@@ -21,15 +21,21 @@
         .mail-button table, .mail-button td { width: 100% !important; }
       }
       @media (prefers-color-scheme: dark) {
-        body, .mail-page, .mail-page > div[role="article"] { background-color: [[dark.page-bg]] !important; }
+        body, .mail-page, .mail-page > div[role="article"], .mail-canvas { background-color: [[dark.page-bg]] !important; }
         .mail-surface, .mail-surface > table { background-color: [[dark.surface]] !important; }
         .mail-title h1, .mail-copy p { color: [[dark.text-primary]] !important; }
         .mail-muted > div, .mail-muted p, .mail-muted a { color: [[dark.text-secondary]] !important; }
         .mail-link a { color: [[dark.text-link]] !important; }
         .mail-qr p { color: [[dark.text-secondary]] !important; }
         .mail-rule > p { border-top-color: [[light.color-navy-300]] !important; }
+        .mail-button td { border-color: [[brand.pop-aqua]] !important; }
+        /* Outlook for Mac applies the colours above, then lightens every background colour to the same grey.
+           It leaves images alone, so paint the areas again as gradients, on cells without a background colour. */
+        body, .mail-page, .mail-canvas > tbody > tr > td { background-image: linear-gradient([[dark.page-bg]], [[dark.page-bg]]) !important; }
+        .mail-band > table > tbody > tr > td { background-image: linear-gradient([[brand.pop-navy]], [[brand.pop-navy]]) !important; }
+        .mail-surface > table > tbody > tr > td { background-image: linear-gradient([[dark.surface]], [[dark.surface]]) !important; }
       }
-      [data-ogsb] .mail-page, [data-ogsb] .mail-page > div[role="article"] { background-color: [[dark.page-bg]] !important; }
+      [data-ogsb] .mail-page, [data-ogsb] .mail-page > div[role="article"], [data-ogsb] .mail-canvas { background-color: [[dark.page-bg]] !important; }
       [data-ogsb] .mail-surface, [data-ogsb] .mail-surface > table { background-color: [[dark.surface]] !important; }
       [data-ogsc] .mail-title h1, [data-ogsc] .mail-copy p { color: [[dark.text-primary]] !important; }
       [data-ogsc] .mail-muted > div, [data-ogsc] .mail-muted p, [data-ogsc] .mail-muted a { color: [[dark.text-secondary]] !important; }
@@ -38,35 +44,36 @@
     </mj-style>
   </mj-head>
   <mj-body background-color="[[light.page-bg]]" css-class="mail-page" width="600px">
-    <mj-section padding="32px 0 0" />
-    <!-- The band stays navy in both modes, so one logo works everywhere. -->
-    <mj-section background-color="[[brand.pop-navy]]" padding="20px 0">
-      <mj-column>
-        <mj-table padding="0 40px" width="auto" role="presentation">
-          <tr>
-            <td style="padding: 0 12px 0 0; width: 40px;"><img src="cid:[[logo-cid]]" width="40" height="40" alt="" style="display: block; border: 0;" /></td>
-            <td style="font-family: [[font-heading]]; font-size: 24px; line-height: 40px; font-weight: 700; color: [[dark.text-primary]];">kieks<span style="color: [[brand.pop-fuchsia]];">.me</span></td>
-          </tr>
-        </mj-table>
-      </mj-column>
-    </mj-section>
-    <mj-section css-class="mail-surface" background-color="[[light.surface]]" padding="40px 0 36px">
-      <mj-column>
-        <mj-text css-class="mail-title" padding-bottom="20px"><h1 style="margin: 0; font-family: [[font-heading]]; font-size: 30px; line-height: 38px; font-weight: 700; color: [[light.text-primary]];">{{HEADING}}</h1></mj-text>
-        <mj-text css-class="mail-copy" padding-bottom="12px">{{PARAGRAPHS}}</mj-text>
-        <mj-button css-class="mail-button" href="{{ACTION_URL}}" align="left" background-color="[[brand.pop-aqua]]" color="[[brand.pop-navy]]" border="1px solid [[brand.pop-navy]]" border-radius="0" font-family="[[font-heading]]" font-size="17px" font-weight="700" line-height="24px" inner-padding="14px 28px" padding="0 40px 28px">{{ACTION_LABEL}}</mj-button>
-        <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="15px" line-height="24px" padding-bottom="12px">{{NOTES}}</mj-text>
-        <mj-divider css-class="mail-rule" border-color="[[light.color-navy-100]]" border-width="1px" padding="0 40px 20px" />
-        <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="14px" line-height="22px" padding-bottom="4px">Button funktioniert nicht? Diesen Link im Browser öffnen:</mj-text>
-        <mj-text css-class="mail-link" font-size="14px" line-height="22px"><a href="{{ACTION_URL}}" style="color: [[light.text-link]];">{{ACTION_URL}}</a></mj-text>
-        <!-- Optional: a complete table row, or nothing at all. -->
-        <mj-raw>{{QR_CODE}}</mj-raw>
-      </mj-column>
-    </mj-section>
-    <mj-section padding="24px 0 40px">
-      <mj-column>
-        <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="14px" line-height="22px">kieks.me GbR · Hardenbergstraße 48 · 04275&nbsp;Leipzig<br /><a href="https://kieks.me/impressum" style="color: [[light.text-secondary]];">Impressum</a> &nbsp; <a href="https://kieks.me/datenschutz" style="color: [[light.text-secondary]];">Datenschutz</a> &nbsp; <a href="https://kieks.me/kontakt" style="color: [[light.text-secondary]];">Kontakt</a></mj-text>
-      </mj-column>
-    </mj-section>
+    <mj-wrapper css-class="mail-canvas" background-color="[[light.page-bg]]" full-width="full-width" padding="32px 0 0">
+      <!-- The band stays navy in both modes, so one logo works everywhere. -->
+      <mj-section css-class="mail-band" background-color="[[brand.pop-navy]]" padding="20px 0">
+        <mj-column>
+          <mj-table padding="0 40px" width="auto" role="presentation">
+            <tr>
+              <td style="padding: 0 12px 0 0; width: 40px;"><img src="cid:[[logo-cid]]" width="40" height="40" alt="" style="display: block; border: 0;" /></td>
+              <td style="font-family: [[font-heading]]; font-size: 24px; line-height: 40px; font-weight: 700; color: [[dark.text-primary]];">kieks<span style="color: [[brand.pop-fuchsia]];">.me</span></td>
+            </tr>
+          </mj-table>
+        </mj-column>
+      </mj-section>
+      <mj-section css-class="mail-surface" background-color="[[light.surface]]" padding="40px 0 36px">
+        <mj-column>
+          <mj-text css-class="mail-title" padding-bottom="20px"><h1 style="margin: 0; font-family: [[font-heading]]; font-size: 30px; line-height: 38px; font-weight: 700; color: [[light.text-primary]];">{{HEADING}}</h1></mj-text>
+          <mj-text css-class="mail-copy" padding-bottom="12px">{{PARAGRAPHS}}</mj-text>
+          <mj-button css-class="mail-button" href="{{ACTION_URL}}" align="left" background-color="[[brand.pop-aqua]]" color="[[brand.pop-navy]]" border="1px solid [[brand.pop-navy]]" border-radius="0" font-family="[[font-heading]]" font-size="17px" font-weight="700" line-height="24px" inner-padding="14px 28px" padding="0 40px 28px">{{ACTION_LABEL}}</mj-button>
+          <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="15px" line-height="24px" padding-bottom="12px">{{NOTES}}</mj-text>
+          <mj-divider css-class="mail-rule" border-color="[[light.color-navy-100]]" border-width="1px" padding="0 40px 20px" />
+          <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="14px" line-height="22px" padding-bottom="4px">Button funktioniert nicht? Diesen Link im Browser öffnen:</mj-text>
+          <mj-text css-class="mail-link" font-size="14px" line-height="22px"><a href="{{ACTION_URL}}" style="color: [[light.text-link]];">{{ACTION_URL}}</a></mj-text>
+          <!-- Optional: a complete table row, or nothing at all. -->
+          <mj-raw>{{QR_CODE}}</mj-raw>
+        </mj-column>
+      </mj-section>
+      <mj-section padding="24px 0 40px">
+        <mj-column>
+          <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="14px" line-height="22px">kieks.me GbR · Hardenbergstraße 48 · 04275&nbsp;Leipzig<br /><a href="https://kieks.me/impressum" style="color: [[light.text-secondary]];">Impressum</a> &nbsp; <a href="https://kieks.me/datenschutz" style="color: [[light.text-secondary]];">Datenschutz</a> &nbsp; <a href="https://kieks.me/kontakt" style="color: [[light.text-secondary]];">Kontakt</a></mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
   </mj-body>
 </mjml>
