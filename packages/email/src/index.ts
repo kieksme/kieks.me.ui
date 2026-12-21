@@ -1,7 +1,7 @@
-import { actionTemplate, logoBase64 } from './compiled.ts';
-import { LOGO_CID } from './constants.ts';
+import { actionTemplate, logoBase64, qrTextColor, qrFontFamily } from './compiled.ts';
+import { LOGO_CID, QR_CID } from './constants.ts';
 
-export { LOGO_CID };
+export { LOGO_CID, QR_CID };
 
 export interface ActionMailInput {
   subject: string;
@@ -14,6 +14,11 @@ export interface ActionMailInput {
   action: { label: string; url: string };
   /** Smaller text below the button, such as validity or security notes. */
   notes?: string[];
+  /**
+   * The action link as a QR code, for opening it on another device. The caller renders the PNG,
+   * including its quiet zone. It is attached inline and must be treated like the link itself.
+   */
+  qrCode?: { png: Buffer; caption: string };
 }
 
 export interface MailAttachment {
@@ -29,7 +34,8 @@ export interface RenderedMail {
   subject: string;
   html: string;
   text: string;
-  attachments: [MailAttachment];
+  /** The logo, followed by the QR code if there is one. */
+  attachments: [MailAttachment, ...MailAttachment[]];
 }
 
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -55,6 +61,18 @@ function actionURL(value: string): string {
 const htmlParagraphs = (paragraphs: string[]) =>
   paragraphs.map((text) => `<p style="margin: 0 0 16px;">${escapeHTML(text)}</p>`).join('');
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+function qrRow(caption: string): string {
+  // White frame: scanners need the light margin in dark mode, too.
+  return (
+    '<tr><td align="left" class="mail-qr" style="padding: 24px 40px 0;">' +
+    `<p style="margin: 0 0 12px; font-family: ${qrFontFamily}; font-size: 14px; line-height: 22px; color: ${qrTextColor};">${escapeHTML(caption)}</p>` +
+    `<img src="cid:${QR_CID}" width="160" height="160" alt="QR-Code" style="display: block; width: 160px; height: 160px; border: 0; background-color: #ffffff;" />` +
+    '</td></tr>'
+  );
+}
+
 /** Renders a transactional mail with a single call to action. Pure function: it never sends anything. */
 export function renderActionMail(input: ActionMailInput): RenderedMail {
   const subject = plainText(input.subject, 'subject');
@@ -63,6 +81,8 @@ export function renderActionMail(input: ActionMailInput): RenderedMail {
   const url = actionURL(input.action.url);
   const paragraphs = input.paragraphs.map((text) => plainText(text, 'paragraphs'));
   const notes = (input.notes ?? []).map((text) => plainText(text, 'notes'));
+  const qrCode = input.qrCode && { png: input.qrCode.png, caption: plainText(input.qrCode.caption, 'qrCode.caption') };
+  if (qrCode && !PNG_SIGNATURE.equals(qrCode.png.subarray(0, 8))) throw new TypeError('qrCode.png must be a PNG image');
 
   const slots: Record<string, string> = {
     SUBJECT: escapeHTML(subject),
@@ -72,6 +92,7 @@ export function renderActionMail(input: ActionMailInput): RenderedMail {
     ACTION_URL: escapeHTML(url),
     ACTION_LABEL: escapeHTML(label),
     NOTES: htmlParagraphs(notes),
+    QR_CODE: qrCode ? qrRow(qrCode.caption) : '',
   };
   // Single pass: placeholders inside inserted text are never expanded again.
   const html = actionTemplate.replace(/\{\{([A-Z_]+)\}\}/g, (_match, name: string) => {
@@ -99,6 +120,17 @@ export function renderActionMail(input: ActionMailInput): RenderedMail {
         cid: LOGO_CID,
         contentDisposition: 'inline',
       },
+      ...(qrCode
+        ? [
+            {
+              filename: 'qr-code.png',
+              content: qrCode.png,
+              contentType: 'image/png',
+              cid: QR_CID,
+              contentDisposition: 'inline' as const,
+            },
+          ]
+        : []),
     ],
   };
 }

@@ -12,6 +12,8 @@ const mail = renderActionMail({
   paragraphs: ['Guten Tag,', 'über diesen Link melden Sie sich an.'],
   action: { label: 'Anmelden', url: 'https://portal.example.invalid/access#token' },
   notes: ['Der Link gilt 15 Minuten.'],
+  // Optional: derselbe Link als QR-Code (PNG mit weißem Rand, erzeugt die Anwendung selbst).
+  qrCode: { png, caption: 'Auf dem Handy öffnen: Code scannen.' },
 });
 // { subject, html, text, attachments } passt direkt in Nodemailer:
 await transport.sendMail({ from, to, ...mail });
@@ -23,6 +25,7 @@ Das Paket versendet nichts. Empfänger, Freigabe und Berechtigungen gehören in 
 
 - **MJML nur beim Build.** `scripts/compile.ts` kompiliert `templates/action.mjml` und bettet das HTML in `dist` ein. Zur Laufzeit gibt es keine Abhängigkeiten. Dafür braucht jede Layoutänderung ein neues Paket-Release.
 - **Logo als Inline-Anhang (`cid:`).** Die Mail lädt nichts aus dem Netz nach, also auch kein Tracking. Manche Programme zeigen dafür eine Büroklammer. Der Schriftzug ist Text und bleibt bei blockierten Bildern lesbar.
+- **QR-Code als Inline-Anhang (`cid:`).** Das Paket erzeugt ihn nicht, sondern nimmt ein fertiges PNG entgegen. Er enthält den Link samt Token und darf deshalb nie über einen externen QR-Dienst entstehen. SVG und `data:`-URLs zeigen viele Mailprogramme nicht an.
 - **Systemschrift als Fallback.** Hanken Grotesk und Source Sans 3 erscheinen nur, wenn sie installiert sind, sonst Arial.
 - **Eingaben sind reiner Text.** HTML wird maskiert, Steuerzeichen werden abgelehnt, Links müssen HTTPS sein (HTTP nur für localhost). Fehlermeldungen enthalten den Link nicht, weil er ein Token tragen kann.
 - **Dark Mode** über `prefers-color-scheme` und die Outlook-Selektoren `data-ogsc`/`data-ogsb`. Einige Clients färben trotzdem selbst um.

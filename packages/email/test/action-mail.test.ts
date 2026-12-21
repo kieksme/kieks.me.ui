@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import tokens from '@kieksme/kieksme-tokens' with { type: 'json' };
-import { LOGO_CID, renderActionMail, type ActionMailInput } from '../src/index.ts';
+import { LOGO_CID, QR_CID, renderActionMail, type ActionMailInput } from '../src/index.ts';
 
 const input: ActionMailInput = {
   subject: 'Betreff',
@@ -74,6 +74,28 @@ test('the mail loads nothing from the network; the logo is an inline PNG', () =>
   assert.equal(logo.content.subarray(1, 4).toString(), 'PNG');
   // Gmail clips messages above 102 KB.
   assert.ok(Buffer.byteLength(html) < 50_000);
+});
+
+test('the QR code is optional, inline and escaped', () => {
+  const plain = renderActionMail(input);
+  assert.equal(plain.attachments.length, 1);
+  assert.ok(!plain.html.includes(QR_CID));
+
+  const png = plain.attachments[0].content; // any PNG will do
+  const mail = renderActionMail({ ...input, qrCode: { png, caption: 'Mit <b>Handy</b> scannen' } });
+  assert.equal(mail.html.split(`src="cid:${QR_CID}"`).length - 1, 1);
+  assert.ok(mail.html.includes('Mit &lt;b&gt;Handy&lt;/b&gt; scannen'));
+  assert.deepEqual(
+    mail.attachments.map(({ cid, contentDisposition }) => [cid, contentDisposition]),
+    [
+      [LOGO_CID, 'inline'],
+      [QR_CID, 'inline'],
+    ]
+  );
+  // Text-only readers have the link itself.
+  assert.equal(mail.text, plain.text);
+  assert.doesNotMatch(mail.html, /\{\{|\[\[|undefined/);
+  assert.throws(() => renderActionMail({ ...input, qrCode: { png: Buffer.from('<svg/>'), caption: 'x' } }), TypeError);
 });
 
 test('colours reach WCAG AA in both modes', () => {
