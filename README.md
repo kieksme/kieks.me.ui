@@ -22,7 +22,7 @@ Die Browserprüfung benötigt Chromium (vorhandenes System-Chromium oder `npx pl
 
 - `packages/tokens`: implementierte frameworkneutrale Basis, Version 0.2.0, für öffentliche npm-Verteilung vorbereitet.
 - `packages/astro`: allgemeine Form-/Interaktionsbausteine und Website-Komponenten mit eigenständigem CSS, typisierten Varianten und nativen Attributen.
-- `templates/email`: Anschlussplan für MJML; die derzeitige Implementierung bleibt im DataHub.
+- `packages/email`: MJML-Vorlage für Transaktionsmails, beim Build zu HTML kompiliert. Die Kursmails bleiben im DataHub, siehe `templates/email`.
 - `templates/print`: Anschlussplan für PDF und PowerPoint; kein universeller Web-Renderer.
 - `docs`: Architektur, Herkunft, Migrationsplan und Releaseentscheidungen.
 - `examples`: lokale Darstellung des Tokenpakets.

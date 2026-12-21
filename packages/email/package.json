@@ -1,0 +1,59 @@
+{
+  "name": "@kieksme/kieksme-email",
+  "version": "0.1.0",
+  "description": "MJML email templates for the kieks.me design system, precompiled to HTML",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSES.md",
+    "LICENSE-MIT.txt",
+    "LICENSE-GPL-3.0.txt"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "compile": "node scripts/compile.ts",
+    "build": "npm run compile && tsc -p tsconfig.build.json",
+    "typecheck": "npm run compile && tsc -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "fix": "eslint --fix . && prettier --write .",
+    "pretest": "npm run compile",
+    "test": "node --test test/*.test.ts",
+    "preview": "npm run compile && node scripts/preview.ts",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@kieksme/kieksme-tokens": "0.3.0",
+    "@types/mjml": "5.4.2",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.2",
+    "mjml": "5.4.1",
+    "prettier": "^3.7.4",
+    "sharp": "^0.34.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kieksme/kieks.me.ui.git",
+    "directory": "packages/email"
+  },
+  "homepage": "https://ui.kieks.me",
+  "bugs": {
+    "url": "https://github.com/kieksme/kieks.me.ui/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "license": "SEE LICENSE IN LICENSES.md"
+}

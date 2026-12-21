@@ -1,0 +1,5 @@
+dist
+preview
+src/compiled.ts
+*.mjml
+LICENSE*
