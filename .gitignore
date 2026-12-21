@@ -1,5 +1,8 @@
 node_modules/
 packages/tokens/dist/
+packages/email/dist/
+packages/email/preview/
+packages/email/src/compiled.ts
 apps/catalog/dist/
 apps/catalog/.astro/
 apps/catalog/playwright-results/
