@@ -26,6 +26,7 @@
         .mail-title h1, .mail-copy p { color: [[dark.text-primary]] !important; }
         .mail-muted > div, .mail-muted p, .mail-muted a { color: [[dark.text-secondary]] !important; }
         .mail-link a { color: [[dark.text-link]] !important; }
+        .mail-qr p { color: [[dark.text-secondary]] !important; }
         .mail-rule > p { border-top-color: [[light.color-navy-300]] !important; }
       }
       [data-ogsb] .mail-page, [data-ogsb] .mail-page > div[role="article"] { background-color: [[dark.page-bg]] !important; }
@@ -33,6 +34,7 @@
       [data-ogsc] .mail-title h1, [data-ogsc] .mail-copy p { color: [[dark.text-primary]] !important; }
       [data-ogsc] .mail-muted > div, [data-ogsc] .mail-muted p, [data-ogsc] .mail-muted a { color: [[dark.text-secondary]] !important; }
       [data-ogsc] .mail-link a { color: [[dark.text-link]] !important; }
+      [data-ogsc] .mail-qr p { color: [[dark.text-secondary]] !important; }
     </mj-style>
   </mj-head>
   <mj-body background-color="[[light.page-bg]]" css-class="mail-page" width="600px">
@@ -57,6 +59,8 @@
         <mj-divider css-class="mail-rule" border-color="[[light.color-navy-100]]" border-width="1px" padding="0 40px 20px" />
         <mj-text css-class="mail-muted" color="[[light.text-secondary]]" font-size="14px" line-height="22px" padding-bottom="4px">Button funktioniert nicht? Diesen Link im Browser öffnen:</mj-text>
         <mj-text css-class="mail-link" font-size="14px" line-height="22px"><a href="{{ACTION_URL}}" style="color: [[light.text-link]];">{{ACTION_URL}}</a></mj-text>
+        <!-- Optional: a complete table row, or nothing at all. -->
+        <mj-raw>{{QR_CODE}}</mj-raw>
       </mj-column>
     </mj-section>
     <mj-section padding="24px 0 40px">
