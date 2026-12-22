@@ -1,6 +1,6 @@
 {
   "name": "@kieksme/kieksme-email",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "MJML email templates for the kieks.me design system, precompiled to HTML",
   "type": "module",
   "files": [
@@ -25,7 +25,8 @@
     "pretest": "npm run compile",
     "test": "node --test test/*.test.ts",
     "preview": "npm run compile && node scripts/preview.ts",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test:browser": "npm run compile && node --test test/*.browser.ts"
   },
   "engines": {
     "node": ">=22.18"
@@ -37,6 +38,7 @@
     "@types/node": "^24.0.0",
     "eslint": "^9.39.2",
     "mjml": "5.4.1",
+    "playwright": "1.58.2",
     "prettier": "^3.7.4",
     "sharp": "^0.34.1",
     "typescript": "^5.9.3",
