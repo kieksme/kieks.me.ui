@@ -1,0 +1,19 @@
+# Changelog
+
+## [0.5.1](https://github.com/kieksme/kieks.me.ui/compare/0.5.0...0.5.1) (2026-12-22)
+
+
+### Features
+
+* **release:** also publish packages to GitHub Packages ([#13](https://github.com/kieksme/kieks.me.ui/issues/13)) ([4e7fa85](https://github.com/kieksme/kieks.me.ui/commit/4e7fa8519414f9b1cdb0caa579d8f616a292732a))
+
+
+### Bug Fixes
+
+* **email:** avoid a light frame around the dark mail in webmail ([c094867](https://github.com/kieksme/kieks.me.ui/commit/c094867c30e339d635d01450dc9eeea3eb892a50))
+* **email:** avoid a light frame around the dark mail in webmail ([6036916](https://github.com/kieksme/kieks.me.ui/commit/60369167ca71a331ac33f7686816464b7078415c))
+* **email:** drop backgrounds in Outlook for Mac dark mode ([d24bf9c](https://github.com/kieksme/kieks.me.ui/commit/d24bf9c5c5ff30ce0919dac7ba865f18332e3742))
+* **email:** keep the mail dark in Outlook for Mac ([8001f6d](https://github.com/kieksme/kieks.me.ui/commit/8001f6d4cdc7a379eccfbf032def170c2cb795f1))
+* **email:** outline the button in Outlook for Mac dark mode ([fcc1e4b](https://github.com/kieksme/kieks.me.ui/commit/fcc1e4b4021cffbda3c2fa2235129070abed323b))
+* **email:** outline the button in Outlook for Mac dark mode ([d5bc904](https://github.com/kieksme/kieks.me.ui/commit/d5bc904dcf29a9f4042062fe24c59a079db276a4))
+* **email:** paint dark areas with gradients only ([fbfc796](https://github.com/kieksme/kieks.me.ui/commit/fbfc796942fb3f6a5001929df30391491c5bcb86))
