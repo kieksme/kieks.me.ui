@@ -19,6 +19,8 @@ export interface ActionMailInput {
    * including its quiet zone. It is attached inline and must be treated like the link itself.
    */
   qrCode?: { png: Buffer; caption: string };
+  /** A secondary hint with its own links, such as where to get an app. Rules for `action.url` apply. */
+  links?: { intro: string; items: { label: string; url: string }[] };
 }
 
 export interface MailAttachment {
@@ -48,13 +50,13 @@ function plainText(value: string, field: string): string {
   return value.trim();
 }
 
-function actionURL(value: string): string {
+function safeURL(value: string, field: string): string {
   // Never put the value into the error: action links can carry one-time tokens.
-  if (!URL.canParse(value)) throw new TypeError('action.url must be an absolute URL');
+  if (!URL.canParse(value)) throw new TypeError(`${field} must be an absolute URL`);
   const url = new URL(value);
   const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
   if ((url.protocol !== 'https:' && !local) || url.username || url.password)
-    throw new TypeError('action.url must use HTTPS and contain no credentials');
+    throw new TypeError(`${field} must use HTTPS and contain no credentials`);
   return url.href;
 }
 
@@ -73,12 +75,30 @@ function qrRow(caption: string): string {
   );
 }
 
+// `color: inherit` keeps the links readable in light and dark mode, like the text around them.
+const linkParagraph = ({ intro, items }: NonNullable<ActionMailInput['links']>) =>
+  `<p style="margin: 0 0 16px;">${escapeHTML(intro)} ${items
+    .map(
+      ({ label, url }) =>
+        `<a href="${escapeHTML(url)}" style="color: inherit; text-decoration: underline;">${escapeHTML(label)}</a>`
+    )
+    .join(' · ')}</p>`;
+
 /** Renders a transactional mail with a single call to action. Pure function: it never sends anything. */
 export function renderActionMail(input: ActionMailInput): RenderedMail {
   const subject = plainText(input.subject, 'subject');
   const heading = plainText(input.heading, 'heading');
   const label = plainText(input.action.label, 'action.label');
-  const url = actionURL(input.action.url);
+  const url = safeURL(input.action.url, 'action.url');
+  const links = input.links?.items.length
+    ? {
+        intro: plainText(input.links.intro, 'links.intro'),
+        items: input.links.items.map((item) => ({
+          label: plainText(item.label, 'links.label'),
+          url: safeURL(item.url, 'links.url'),
+        })),
+      }
+    : undefined;
   const paragraphs = input.paragraphs.map((text) => plainText(text, 'paragraphs'));
   const notes = (input.notes ?? []).map((text) => plainText(text, 'notes'));
   const qrCode = input.qrCode && { png: input.qrCode.png, caption: plainText(input.qrCode.caption, 'qrCode.caption') };
@@ -91,7 +111,7 @@ export function renderActionMail(input: ActionMailInput): RenderedMail {
     PARAGRAPHS: htmlParagraphs(paragraphs),
     ACTION_URL: escapeHTML(url),
     ACTION_LABEL: escapeHTML(label),
-    NOTES: htmlParagraphs(notes),
+    NOTES: htmlParagraphs(notes) + (links ? linkParagraph(links) : ''),
     QR_CODE: qrCode ? qrRow(qrCode.caption) : '',
   };
   // Single pass: placeholders inside inserted text are never expanded again.
@@ -111,7 +131,15 @@ export function renderActionMail(input: ActionMailInput): RenderedMail {
   return {
     subject,
     html,
-    text: [heading, ...paragraphs, `${label}:\n${url}`, ...notes, footer].join('\n\n') + '\n',
+    text:
+      [
+        heading,
+        ...paragraphs,
+        `${label}:\n${url}`,
+        ...notes,
+        ...(links ? [[links.intro, ...links.items.map((item) => `${item.label}: ${item.url}`)].join('\n')] : []),
+        footer,
+      ].join('\n\n') + '\n',
     attachments: [
       {
         filename: 'kieksme-logo.png',
