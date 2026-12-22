@@ -15,27 +15,28 @@
     </mj-raw>
     <mj-style>
       :root { color-scheme: light dark; supported-color-schemes: light dark; }
+      body { background-color: [[light.page-bg]]; }
       .mail-link a { overflow-wrap: anywhere; word-break: break-all; }
       @media only screen and (max-width: 480px) {
         .mail-title h1 { font-size: 26px !important; line-height: 33px !important; }
         .mail-button table, .mail-button td { width: 100% !important; }
       }
       @media (prefers-color-scheme: dark) {
-        body, .mail-page, .mail-page > div[role="article"], .mail-canvas { background-color: [[dark.page-bg]] !important; }
-        .mail-surface, .mail-surface > table { background-color: [[dark.surface]] !important; }
+        /* Outlook for Mac turns every background colour into the same mid grey, and it does not support gradients.
+           So there is no colour here, only gradients: other clients paint the dark areas,
+           Outlook for Mac shows its own dark reading pane. */
+        body, .mail-canvas, .mail-band, .mail-band > table, .mail-surface, .mail-surface > table { background: transparent !important; }
+        body, .mail-canvas { background-image: linear-gradient([[dark.page-bg]], [[dark.page-bg]]) !important; }
+        .mail-band { background-image: linear-gradient([[brand.pop-navy]], [[brand.pop-navy]]) !important; }
+        .mail-surface { background-image: linear-gradient([[dark.surface]], [[dark.surface]]) !important; }
         .mail-title h1, .mail-copy p { color: [[dark.text-primary]] !important; }
         .mail-muted > div, .mail-muted p, .mail-muted a { color: [[dark.text-secondary]] !important; }
         .mail-link a { color: [[dark.text-link]] !important; }
         .mail-qr p { color: [[dark.text-secondary]] !important; }
         .mail-rule > p { border-top-color: [[light.color-navy-300]] !important; }
         .mail-button td { border-color: [[brand.pop-aqua]] !important; }
-        /* Outlook for Mac applies the colours above, then lightens every background colour to the same grey.
-           It leaves images alone, so paint the areas again as gradients, on cells without a background colour. */
-        body, .mail-page, .mail-canvas > tbody > tr > td { background-image: linear-gradient([[dark.page-bg]], [[dark.page-bg]]) !important; }
-        .mail-band > table > tbody > tr > td { background-image: linear-gradient([[brand.pop-navy]], [[brand.pop-navy]]) !important; }
-        .mail-surface > table > tbody > tr > td { background-image: linear-gradient([[dark.surface]], [[dark.surface]]) !important; }
       }
-      [data-ogsb] .mail-page, [data-ogsb] .mail-page > div[role="article"], [data-ogsb] .mail-canvas { background-color: [[dark.page-bg]] !important; }
+      [data-ogsb] .mail-page, [data-ogsb] .mail-canvas { background-color: [[dark.page-bg]] !important; }
       [data-ogsb] .mail-surface, [data-ogsb] .mail-surface > table { background-color: [[dark.surface]] !important; }
       [data-ogsc] .mail-title h1, [data-ogsc] .mail-copy p { color: [[dark.text-primary]] !important; }
       [data-ogsc] .mail-muted > div, [data-ogsc] .mail-muted p, [data-ogsc] .mail-muted a { color: [[dark.text-secondary]] !important; }
@@ -43,15 +44,16 @@
       [data-ogsc] .mail-qr p { color: [[dark.text-secondary]] !important; }
     </mj-style>
   </mj-head>
-  <mj-body background-color="[[light.page-bg]]" css-class="mail-page" width="600px">
+  <mj-body css-class="mail-page" width="600px">
     <mj-wrapper css-class="mail-canvas" background-color="[[light.page-bg]]" full-width="full-width" padding="32px 0 0">
-      <!-- The band stays navy in both modes, so one logo works everywhere. -->
+      <!-- Navy, or transparent in Outlook for Mac dark mode, so the logo must work on any dark colour.
+           The name is a link of its own, otherwise Apple Mail detects the domain and turns it blue. -->
       <mj-section css-class="mail-band" background-color="[[brand.pop-navy]]" padding="20px 0">
         <mj-column>
           <mj-table padding="0 40px" width="auto" role="presentation">
             <tr>
               <td style="padding: 0 12px 0 0; width: 40px;"><img src="cid:[[logo-cid]]" width="40" height="40" alt="" style="display: block; border: 0;" /></td>
-              <td style="font-family: [[font-heading]]; font-size: 24px; line-height: 40px; font-weight: 700; color: [[dark.text-primary]];">kieks<span style="color: [[brand.pop-fuchsia]];">.me</span></td>
+              <td style="font-family: [[font-heading]]; font-size: 24px; line-height: 40px; font-weight: 700; color: [[dark.text-primary]];"><a href="https://kieks.me/" style="color: [[dark.text-primary]]; text-decoration: none;">kieks<span style="color: [[brand.pop-fuchsia]];">.me</span></a></td>
             </tr>
           </mj-table>
         </mj-column>

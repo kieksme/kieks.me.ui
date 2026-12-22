@@ -59,19 +59,20 @@ test('light and dark mode paint the token colours', async () => {
     });
 });
 
-test('dark areas survive Outlook for Mac, which turns every background colour grey', async () => {
+test('Outlook for Mac dark mode shows its own reading pane, only the button has a background', async () => {
   const page = await open('dark');
-  // Reproduces a real screenshot: attributes such as role are dropped, background colours end up at one lightness.
-  await page.evaluate(() => {
-    for (const element of document.querySelectorAll<HTMLElement>('body, body *')) {
-      element.removeAttribute('role');
-      if (getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
-        element.style.setProperty('background-color', '#4e515a', 'important');
-    }
-  });
-  assert.deepEqual(await paintedAreas(page), {
-    page: dark['page-bg'],
-    band: brand['pop-navy'],
-    surface: dark.surface,
-  });
+  const pane = '#1e1e1e';
+  // Outlook for Mac drops gradients and turns any background colour into the same grey (seen in real screenshots).
+  const coloured = await page.evaluate((colour) => {
+    document.documentElement.style.backgroundColor = colour;
+    return [...document.querySelectorAll<HTMLElement>('body, body *')]
+      .filter((element) => {
+        element.style.setProperty('background-image', 'none', 'important');
+        return getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)';
+      })
+      .map((element) => Boolean(element.closest('.mail-button')));
+  }, pane);
+  assert.ok(coloured.length > 0);
+  assert.ok(coloured.every(Boolean), 'a background colour outside the button would turn grey');
+  assert.deepEqual(await paintedAreas(page), { page: pane, band: pane, surface: pane });
 });

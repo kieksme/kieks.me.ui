@@ -34,7 +34,7 @@ Das Paket versendet nichts. Empfänger, Freigabe und Berechtigungen gehören in 
 - **Systemschrift als Fallback.** Hanken Grotesk und Source Sans 3 erscheinen nur, wenn sie installiert sind, sonst Arial.
 - **Eingaben sind reiner Text.** HTML wird maskiert, Steuerzeichen werden abgelehnt, Links müssen HTTPS sein (HTTP nur für localhost). Fehlermeldungen enthalten den Link nicht, weil er ein Token tragen kann.
 - **Dark Mode** über `prefers-color-scheme` und die Outlook-Selektoren `data-ogsc`/`data-ogsb`. Einige Clients färben trotzdem selbst um.
-- **Dunkle Flächen zusätzlich als Verlauf.** Outlook für Mac übernimmt die dunklen Farben und hellt danach jede `background-color` auf dasselbe Grau auf (gemessen an einem Screenshot). Bilder lässt es in Ruhe, deshalb liegen die Flächen noch einmal als `linear-gradient` auf Zellen ohne eigene Hintergrundfarbe. Der Button bleibt bewusst außen vor: Outlook hellt auch seinen Text auf, auf Aqua wäre der unlesbar. Dort erscheint er dunkelgrün mit Aqua-Rahmen.
+- **Dunkle Flächen nur als Verlauf, ohne Hintergrundfarbe.** Outlook für Mac übernimmt die dunklen Textfarben, färbt danach aber jede Hintergrundfarbe auf dasselbe mittlere Grau um (gemessen an zwei Screenshots). [Verläufe unterstützt es laut Can I email nicht](https://caniemail.com/news/2024-01-29-new-outlook-macos). Deshalb steht die Mail dort direkt auf dem dunklen Lesebereich, während andere Clients wie Apple Mail die dunkle Karte zeigen. Nur der Button behält eine Hintergrundfarbe und erscheint in Outlook dunkelgrün mit Aqua-Rahmen.
 
 ## Entwickeln
 
@@ -49,6 +49,6 @@ npm run preview   # schreibt preview/action.html und action.txt mit Beispieldate
 npm run build
 ```
 
-`node scripts/logo.ts` erzeugt das Logo-PNG neu, falls sich SVG oder Navy ändern.
+`node scripts/logo.ts` erzeugt das Logo-PNG neu, falls sich das SVG ändert.
 
 Geprüft ist die Darstellung in Chromium (hell, dunkel, 375 px). Das ersetzt keinen Test in echten Mailprogrammen wie Outlook oder Gmail.
