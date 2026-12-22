@@ -34,7 +34,7 @@ Das Paket versendet nichts. Empfänger, Freigabe und Berechtigungen gehören in 
 - **Systemschrift als Fallback.** Hanken Grotesk und Source Sans 3 erscheinen nur, wenn sie installiert sind, sonst Arial.
 - **Eingaben sind reiner Text.** HTML wird maskiert, Steuerzeichen werden abgelehnt, Links müssen HTTPS sein (HTTP nur für localhost). Fehlermeldungen enthalten den Link nicht, weil er ein Token tragen kann.
 - **Dark Mode** über `prefers-color-scheme` und die Outlook-Selektoren `data-ogsc`/`data-ogsb`. Einige Clients färben trotzdem selbst um.
-- **Keine Flächen in Outlook für Mac.** Es übernimmt die dunklen Textfarben, färbt danach aber jede Hintergrundfarbe auf ein mittleres Grau um (gemessen an einem Screenshot). Verläufe als Ersatz haben im echten Outlook nicht geholfen. Deshalb sind die Flächen dort transparent, und die Mail steht direkt auf dem dunklen Lesebereich. Alle anderen Clients bekommen die dunklen Flächen über `.mail-page > div[role="article"]`, ein Selektor, der in Outlook für Mac nicht greift. Nur der Button behält eine Fläche und erscheint dort dunkelgrün mit Aqua-Rahmen.
+- **Dunkle Flächen nur als Verlauf, ohne Hintergrundfarbe.** Outlook für Mac übernimmt die dunklen Textfarben, färbt danach aber jede Hintergrundfarbe auf dasselbe mittlere Grau um (gemessen an zwei Screenshots). [Verläufe unterstützt es laut Can I email nicht](https://caniemail.com/news/2024-01-29-new-outlook-macos). Deshalb steht die Mail dort direkt auf dem dunklen Lesebereich, während andere Clients wie Apple Mail die dunkle Karte zeigen. Nur der Button behält eine Hintergrundfarbe und erscheint in Outlook dunkelgrün mit Aqua-Rahmen.
 
 ## Entwickeln
 
