@@ -59,19 +59,24 @@ test('light and dark mode paint the token colours', async () => {
     });
 });
 
-test('dark areas survive Outlook for Mac, which turns every background colour grey', async () => {
+test('in Outlook for Mac dark mode only the button has a background, everything else shows the reading pane', async () => {
   const page = await open('dark');
-  // Reproduces a real screenshot: attributes such as role are dropped, background colours end up at one lightness.
-  await page.evaluate(() => {
-    for (const element of document.querySelectorAll<HTMLElement>('body, body *')) {
-      element.removeAttribute('role');
-      if (getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
-        element.style.setProperty('background-color', '#4e515a', 'important');
-    }
-  });
-  assert.deepEqual(await paintedAreas(page), {
-    page: dark['page-bg'],
-    band: brand['pop-navy'],
-    surface: dark.surface,
-  });
+  const pane = '#1e1e1e';
+  // Reproduces a real screenshot: our rule for the page wrapper does not match there, and any background turns grey.
+  const recoloured = await page.evaluate((colour) => {
+    document.documentElement.style.backgroundColor = colour;
+    for (const element of document.querySelectorAll('[role]')) element.removeAttribute('role');
+    return [...document.querySelectorAll<HTMLElement>('body, body *')]
+      .filter((element) => {
+        const { backgroundColor, backgroundImage } = getComputedStyle(element);
+        return backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none';
+      })
+      .map((element) => {
+        element.style.setProperty('background', '#4e515a', 'important');
+        return Boolean(element.closest('.mail-button'));
+      });
+  }, pane);
+  assert.ok(recoloured.length > 0);
+  assert.ok(recoloured.every(Boolean), 'a background outside the button would turn grey');
+  assert.deepEqual(await paintedAreas(page), { page: pane, band: pane, surface: pane });
 });
