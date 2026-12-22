@@ -93,3 +93,20 @@ test('Outlook for Mac dark mode shows its own reading pane and an outlined butto
   assert.deepEqual(await paintedAreas(page), { page: pane, band: pane, surface: pane });
   assert.equal(await color(page, '.mail-button a'), rgb(brand['pop-aqua']));
 });
+
+test('webmail that ignores dark rules for body gets no light frame around the mail', async () => {
+  // IONOS webmail moves the body styles to its own padded frame, but only outside of the dark media query.
+  const dropped = html.replace(/(?:body, \.mail-page|body), /g, '');
+  assert.notEqual(dropped, html);
+  const page = await open('dark', dropped);
+  const pane = '#222222';
+  await page.evaluate((colour) => {
+    document.documentElement.style.backgroundColor = colour;
+    document.body.style.padding = '24px 40px';
+  }, pane);
+  const { data } = await sharp(await page.screenshot())
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  assert.equal('#' + data.subarray(0, 3).toString('hex'), pane);
+});

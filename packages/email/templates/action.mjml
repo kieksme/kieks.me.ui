@@ -15,7 +15,11 @@
     </mj-raw>
     <mj-style>
       :root { color-scheme: light dark; supported-color-schemes: light dark; }
-      body { background-color: [[light.page-bg]]; }
+      /* Only in light mode: webmail such as IONOS puts this colour on its own frame around the mail,
+         but ignores the dark counterpart for body below. The frame then stayed light. */
+      @media (prefers-color-scheme: light) {
+        body { background-color: [[light.page-bg]]; }
+      }
       .mail-link a { overflow-wrap: anywhere; word-break: break-all; }
       @media only screen and (max-width: 480px) {
         .mail-title h1 { font-size: 26px !important; line-height: 33px !important; }
@@ -25,8 +29,8 @@
         /* Outlook for Mac turns every background colour into the same mid grey, and it does not support gradients.
            So there is no colour here, only gradients: other clients paint the dark areas,
            Outlook for Mac shows its own dark reading pane. */
-        body, .mail-canvas, .mail-band, .mail-band > table, .mail-surface, .mail-surface > table { background: transparent !important; }
-        body, .mail-canvas { background-image: linear-gradient([[dark.page-bg]], [[dark.page-bg]]) !important; }
+        body, .mail-page, .mail-canvas, .mail-band, .mail-band > table, .mail-surface, .mail-surface > table { background: transparent !important; }
+        body, .mail-page, .mail-canvas { background-image: linear-gradient([[dark.page-bg]], [[dark.page-bg]]) !important; }
         .mail-band { background-image: linear-gradient([[brand.pop-navy]], [[brand.pop-navy]]) !important; }
         .mail-surface { background-image: linear-gradient([[dark.surface]], [[dark.surface]]) !important; }
         .mail-title h1, .mail-copy p { color: [[dark.text-primary]] !important; }
