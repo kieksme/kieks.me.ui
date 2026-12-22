@@ -1,6 +1,6 @@
 {
   "name": "@kieksme/kieksme-email",
-  "version": "0.2.1",
+  "version": "0.3.1",
   "description": "MJML email templates for the kieks.me design system, precompiled to HTML",
   "type": "module",
   "files": [

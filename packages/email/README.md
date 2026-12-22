@@ -14,6 +14,11 @@ const mail = renderActionMail({
   notes: ['Der Link gilt 15 Minuten.'],
   // Optional: derselbe Link als QR-Code (PNG mit weißem Rand, erzeugt die Anwendung selbst).
   qrCode: { png, caption: 'Auf dem Handy öffnen: Code scannen.' },
+  // Optional: ein Nebenhinweis mit eigenen Links unter den Notizen (HTTPS wie beim Button).
+  links: {
+    intro: 'Auch als Browser-Erweiterung:',
+    items: [{ label: 'Chrome', url: 'https://example.invalid/chrome' }],
+  },
 });
 // { subject, html, text, attachments } passt direkt in Nodemailer:
 await transport.sendMail({ from, to, ...mail });

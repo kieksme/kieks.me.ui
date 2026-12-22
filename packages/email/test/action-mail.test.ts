@@ -119,3 +119,14 @@ test('colours reach WCAG AA in both modes', () => {
   assert.ok(contrast(brand['pop-navy'], brand['pop-aqua']) >= 4.5, 'button');
   assert.ok(contrast(brand['pop-fuchsia'], brand['pop-navy']) >= 3, 'large bold wordmark');
 });
+
+test('optional links appear in HTML and text, escaped, and only with safe URLs', () => {
+  const items = [{ label: 'Für <Chrome>', url: 'https://store.example.invalid/a?b=1&c=2' }];
+  const mail = renderActionMail({ ...input, links: { intro: 'Auch als Erweiterung:', items } });
+  assert.ok(mail.html.includes('href="https://store.example.invalid/a?b=1&amp;c=2"'));
+  assert.ok(mail.html.includes('Für &lt;Chrome&gt;</a>'));
+  assert.ok(mail.text.includes('Auch als Erweiterung:\nFür <Chrome>: https://store.example.invalid/a?b=1&c=2'));
+  assert.equal(renderActionMail({ ...input, links: { intro: 'x', items: [] } }).html, renderActionMail(input).html);
+  const unsafe = { intro: 'x', items: [{ label: 'x', url: 'javascript:alert(1)' }] };
+  assert.throws(() => renderActionMail({ ...input, links: unsafe }), /links\.url/);
+});
