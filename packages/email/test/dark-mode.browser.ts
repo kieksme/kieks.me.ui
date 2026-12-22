@@ -19,11 +19,15 @@ before(async () => {
 });
 after(() => browser.close());
 
-async function open(colorScheme: 'light' | 'dark'): Promise<Page> {
+async function open(colorScheme: 'light' | 'dark', source = html): Promise<Page> {
   const page = await browser.newPage({ viewport: { width: 800, height: 600 }, colorScheme });
-  await page.setContent(html);
+  await page.setContent(source);
   return page;
 }
+
+const color = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((element) => getComputedStyle(element).color);
+const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 
 /** What is really painted: right-hand edge of the page, the navy band and the content area. */
 async function paintedAreas(page: Page) {
@@ -59,20 +63,33 @@ test('light and dark mode paint the token colours', async () => {
     });
 });
 
-test('Outlook for Mac dark mode shows its own reading pane, only the button has a background', async () => {
-  const page = await open('dark');
+test('the button is filled in light and dark mode', async () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const page = await open(scheme);
+    const { data } = await sharp(await page.locator('.mail-button a').screenshot())
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assert.equal('#' + data.subarray(0, 3).toString('hex'), brand['pop-aqua'].toLowerCase(), scheme);
+    assert.equal(await color(page, '.mail-button a'), rgb(brand['pop-navy']), scheme);
+  }
+});
+
+test('Outlook for Mac dark mode shows its own reading pane and an outlined button', async () => {
+  // Outlook for Mac drops @supports blocks and gradients and turns any background colour into the same grey.
+  const start = html.indexOf('@supports');
+  const end = html.indexOf('</style>', start);
+  assert.ok(start > 0 && end > start);
+  const page = await open('dark', html.slice(0, start) + html.slice(end));
   const pane = '#1e1e1e';
-  // Outlook for Mac drops gradients and turns any background colour into the same grey (seen in real screenshots).
   const coloured = await page.evaluate((colour) => {
     document.documentElement.style.backgroundColor = colour;
-    return [...document.querySelectorAll<HTMLElement>('body, body *')]
-      .filter((element) => {
-        element.style.setProperty('background-image', 'none', 'important');
-        return getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)';
-      })
-      .map((element) => Boolean(element.closest('.mail-button')));
+    return [...document.querySelectorAll<HTMLElement>('body, body *')].filter((element) => {
+      element.style.setProperty('background-image', 'none', 'important');
+      return getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)';
+    }).length;
   }, pane);
-  assert.ok(coloured.length > 0);
-  assert.ok(coloured.every(Boolean), 'a background colour outside the button would turn grey');
+  assert.equal(coloured, 0, 'a background colour would turn grey');
   assert.deepEqual(await paintedAreas(page), { page: pane, band: pane, surface: pane });
+  assert.equal(await color(page, '.mail-button a'), rgb(brand['pop-aqua']));
 });

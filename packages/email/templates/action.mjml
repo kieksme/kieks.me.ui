@@ -34,7 +34,10 @@
         .mail-link a { color: [[dark.text-link]] !important; }
         .mail-qr p { color: [[dark.text-secondary]] !important; }
         .mail-rule > p { border-top-color: [[light.color-navy-300]] !important; }
+        /* The button would turn dark green there, so it starts as an aqua outline. */
+        .mail-button td, .mail-button a { background: transparent !important; }
         .mail-button td { border-color: [[brand.pop-aqua]] !important; }
+        .mail-button a { color: [[brand.pop-aqua]] !important; }
       }
       [data-ogsb] .mail-page, [data-ogsb] .mail-canvas { background-color: [[dark.page-bg]] !important; }
       [data-ogsb] .mail-surface, [data-ogsb] .mail-surface > table { background-color: [[dark.surface]] !important; }
@@ -42,6 +45,13 @@
       [data-ogsc] .mail-muted > div, [data-ogsc] .mail-muted p, [data-ogsc] .mail-muted a { color: [[dark.text-secondary]] !important; }
       [data-ogsc] .mail-link a { color: [[dark.text-link]] !important; }
       [data-ogsc] .mail-qr p { color: [[dark.text-secondary]] !important; }
+      /* Filled aqua button wherever gradients work. Outlook for Mac supports neither gradients nor @supports. */
+      @supports (background-image: linear-gradient([[brand.pop-aqua]], [[brand.pop-aqua]])) {
+        @media (prefers-color-scheme: dark) {
+          .mail-button td { background-image: linear-gradient([[brand.pop-aqua]], [[brand.pop-aqua]]) !important; }
+          .mail-button a { color: [[brand.pop-navy]] !important; }
+        }
+      }
     </mj-style>
   </mj-head>
   <mj-body css-class="mail-page" width="600px">
