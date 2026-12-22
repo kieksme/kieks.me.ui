@@ -1,0 +1,41 @@
+// Pure release rules, separate from npm and file access so that they can be tested.
+
+/** Published packages in publish order: tokens first, because the Astro package depends on them. */
+export const packageDirs = ['tokens', 'astro', 'email'];
+
+const TOKENS = '@kieksme/kieksme-tokens';
+
+/** Packages are versioned independently; the root version names the release (`ui-v<root version>`). */
+export function validateManifests({ root, catalog, manifests, refType, refName }) {
+  if (!root.private || !catalog.private) throw new Error('Workspace root and catalog must remain private');
+  const tokens = manifests.find((manifest) => manifest.name === TOKENS);
+  if (!tokens) throw new Error(`${TOKENS} is missing from the release`);
+  for (const manifest of manifests) {
+    if (manifest.private || manifest.publishConfig?.access !== 'public') throw new Error(`${manifest.name} must be public and set publishConfig.access to public`);
+    if (!manifest.version) throw new Error(`${manifest.name} needs an explicit version`);
+  }
+  // Everything built in this workspace must use the token version that is released with it.
+  for (const manifest of [...manifests, catalog]) {
+    const range = manifest.dependencies?.[TOKENS] ?? manifest.devDependencies?.[TOKENS];
+    if (range !== undefined && range !== tokens.version) throw new Error(`${manifest.name} must depend on exactly ${TOKENS}@${tokens.version}, found ${range}`);
+  }
+  if (refType === 'tag' && refName !== `ui-v${root.version}`) throw new Error(`Release tag must match the root version: expected ui-v${root.version}, got ${refName}`);
+}
+
+/**
+ * Decides what to publish before anything is written, so a problem with one package cannot leave a partial release.
+ * `registry` maps a package name to its published versions ({ version: integrity }), or to null if npm does not know the package.
+ */
+export function planPublish(packs, registry) {
+  const missing = packs.filter((pack) => registry[pack.name] === null).map((pack) => pack.name);
+  if (missing.length > 0) {
+    throw new Error(`Not on npm yet: ${missing.join(', ')}. Trusted Publishing cannot create packages, so a maintainer must publish the first version once (docs/releases.md). Nothing was published.`);
+  }
+  return packs.map((pack) => {
+    const versions = registry[pack.name];
+    if (!versions) throw new Error(`Unknown registry state for ${pack.name}. Nothing was published.`);
+    const existing = versions[pack.version];
+    if (existing !== undefined && existing !== pack.integrity) throw new Error(`${pack.name}@${pack.version} exists with different content; bump its version. Nothing was published.`);
+    return { pack, action: existing === undefined ? 'publish' : 'skip' };
+  });
+}
