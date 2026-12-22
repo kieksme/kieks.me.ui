@@ -1,44 +1,47 @@
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { packageDirs, planPublish, validateManifests } from './release-plan.mjs';
 
-const packageNames = ['tokens', 'astro'];
+const REGISTRY = 'https://registry.npmjs.org';
 const publish = process.argv.includes('--publish');
 const output = resolve(process.env.RELEASE_DIR || '.release');
 await mkdir(output, { recursive: true });
-const manifests = await Promise.all(packageNames.map(async (name) => JSON.parse(await readFile(`packages/${name}/package.json`, 'utf8'))));
-const version = manifests[0].version;
-if (manifests.some((p) => p.version !== version || p.private || p.publishConfig?.access !== 'public')) throw new Error('Both public packages must have the same explicit version and public publishConfig');
-if (manifests[1].dependencies['@kieksme/kieksme-tokens'] !== version) throw new Error('Astro must depend on the exact released token version');
-if (process.env.GITHUB_REF_TYPE === 'tag' && process.env.GITHUB_REF_NAME !== `ui-v${version}`) throw new Error('Release tag must match ui-v<package version>');
-const root = JSON.parse(await readFile('package.json', 'utf8'));
-const catalog = JSON.parse(await readFile('apps/catalog/package.json', 'utf8'));
-if (!root.private || !catalog.private) throw new Error('Workspace root and catalog must remain private');
-const run = (args) => execFileSync('npm', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-const packs = [];
-for (const name of packageNames) {
-  const [pack] = JSON.parse(run(['pack', `--workspace=${manifests[packageNames.indexOf(name)].name}`, '--json', '--pack-destination', output]));
-  packs.push(pack);
+
+const readManifest = async (path) => JSON.parse(await readFile(path, 'utf8'));
+const manifests = await Promise.all(packageDirs.map((dir) => readManifest(`packages/${dir}/package.json`)));
+validateManifests({
+  root: await readManifest('package.json'),
+  catalog: await readManifest('apps/catalog/package.json'),
+  manifests,
+  refType: process.env.GITHUB_REF_TYPE,
+  refName: process.env.GITHUB_REF_NAME,
+});
+
+const packs = manifests.map(({ name }) => {
+  const [pack] = JSON.parse(execFileSync('npm', ['pack', `--workspace=${name}`, '--json', '--pack-destination', output], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }));
   console.log(`${pack.name}@${pack.version}: ${pack.files.length} packed files`);
+  return pack;
+});
+
+/** Only a confirmed 404 counts as a missing package; any other failure stops the release. */
+async function publishedVersions(name) {
+  const response = await fetch(`${REGISTRY}/${name.replace('/', '%2f')}`, { headers: { accept: 'application/json', 'cache-control': 'no-cache' } });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Could not safely determine the published versions of ${name}: HTTP ${response.status}`);
+  const { versions = {} } = await response.json();
+  return Object.fromEntries(Object.entries(versions).map(([version, { dist }]) => [version, dist.integrity]));
 }
+
 if (!publish) {
   console.log(`Prepared packages only in ${output}; no registry write requested.`);
 } else {
-  for (const pack of packs) {
-    // Registry checks never use an ignore-errors fallback: only a confirmed E404 permits first publication.
-    let existing;
-    try {
-      existing = JSON.parse(execFileSync('npm', ['view', `${pack.name}@${pack.version}`, 'dist.integrity', '--json', '--registry=https://registry.npmjs.org'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
-    } catch (error) {
-      let details;
-      try { details = JSON.parse(String(error.stdout)); } catch {}
-      if (details?.error?.code !== 'E404') throw new Error(`Could not safely determine published version status for ${pack.name}`);
-    }
-    if (existing) {
-      if (existing !== pack.integrity) throw new Error(`${pack.name}@${pack.version} exists with different content; bump versions instead of skipping`);
+  const registry = Object.fromEntries(await Promise.all(packs.map(async ({ name }) => [name, await publishedVersions(name)])));
+  for (const { pack, action } of planPublish(packs, registry)) {
+    if (action === 'skip') {
       console.log(`Verified existing identical ${pack.name}@${pack.version}; skipping`);
       continue;
     }
-    execFileSync('npm', ['publish', resolve(output, pack.filename), '--access=public', '--provenance', '--registry=https://registry.npmjs.org'], { stdio: 'inherit' });
+    execFileSync('npm', ['publish', resolve(output, pack.filename), '--access=public', '--provenance', `--registry=${REGISTRY}`], { stdio: 'inherit' });
   }
 }

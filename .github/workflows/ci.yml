@@ -20,7 +20,15 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
-      - run: npm pack --workspace @kieksme/kieksme-tokens --dry-run
+      # Same steps as the npm release, without publishing, so release problems show up in the pull request.
+      - name: Prepare exact package artifacts
+        run: node .github/scripts/package-release.mjs
+        env:
+          RELEASE_DIR: .release
+      - name: Build isolated consumers from tarballs
+        run: node .github/scripts/consumer-smoke.mjs
+        env:
+          RELEASE_DIR: .release
       - name: Use runner-provided Chrome
         shell: bash
         run: |

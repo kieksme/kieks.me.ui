@@ -48,6 +48,7 @@ jobs:
       - name: Install npm with Trusted Publishing support
         run: npm install --global npm@11.19.1
       - run: npm ci --ignore-scripts
+      - run: npm run lint
       - run: npm run build
       - run: npm test
       - name: Use runner-provided Chrome
@@ -62,12 +63,12 @@ jobs:
         run: node .github/scripts/package-release.mjs
       - name: Build isolated consumers from tarballs
         run: node .github/scripts/consumer-smoke.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ui-npm-packages
           path: ${{ env.RELEASE_DIR }}/*.tgz
           include-hidden-files: true
           if-no-files-found: error
-      - name: Publish tokens then Astro through OIDC
+      - name: Publish tokens, Astro and email through OIDC
         if: github.event_name == 'push' || inputs.publish == true
         run: node .github/scripts/package-release.mjs --publish
