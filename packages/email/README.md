@@ -35,6 +35,7 @@ Das Paket versendet nichts. Empfänger, Freigabe und Berechtigungen gehören in 
 - **Eingaben sind reiner Text.** HTML wird maskiert, Steuerzeichen werden abgelehnt, Links müssen HTTPS sein (HTTP nur für localhost). Fehlermeldungen enthalten den Link nicht, weil er ein Token tragen kann.
 - **Dark Mode** über `prefers-color-scheme` und die Outlook-Selektoren `data-ogsc`/`data-ogsb`. Einige Clients färben trotzdem selbst um.
 - **Dunkle Flächen nur als Verlauf, ohne Hintergrundfarbe.** Outlook für Mac übernimmt die dunklen Textfarben, färbt danach aber jede Hintergrundfarbe auf dasselbe mittlere Grau um (gemessen an zwei Screenshots). [Verläufe unterstützt es laut Can I email nicht](https://caniemail.com/news/2024-01-29-new-outlook-macos). Deshalb steht die Mail dort direkt auf dem dunklen Lesebereich, während andere Clients wie Apple Mail die dunkle Karte zeigen. Der Button wäre dort dunkelgrün, deshalb ist er in Outlook für Mac nur umrandet, mit Schrift in Aqua. Gefüllt wird er im Dark Mode in einem `@supports`-Block, den Outlook für Mac ebenfalls nicht kennt.
+- **Heller Seitenhintergrund nur im Light Mode.** Webmailer wie IONOS übertragen die Hintergrundfarbe von `body` auf ihren eigenen Rahmen um die Mail, die dunkle Regel dafür aber nicht. Ohne die Einschränkung bliebe im Dark Mode ein heller Rand (gemessen an einem Screenshot).
 
 ## Entwickeln
 
