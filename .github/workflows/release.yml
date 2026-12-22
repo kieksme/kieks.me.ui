@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish prepared packages through npm Trusted Publishing'
+        description: 'Publish prepared packages to npmjs and GitHub Packages'
         type: boolean
         default: false
 
@@ -72,3 +72,27 @@ jobs:
       - name: Publish tokens, Astro and email through OIDC
         if: github.event_name == 'push' || inputs.publish == true
         run: node .github/scripts/package-release.mjs --publish
+
+  # Separate job: only this one may write packages, and it has no OIDC token for npmjs.
+  github-packages:
+    needs: release
+    if: github.event_name == 'push' || inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      RELEASE_DIR: .release
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v8
+        with:
+          name: ui-npm-packages
+          path: ${{ env.RELEASE_DIR }}
+      - name: Publish the same tarballs to GitHub Packages
+        run: node .github/scripts/publish-github.mjs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
