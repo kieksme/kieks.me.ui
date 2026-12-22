@@ -1,6 +1,6 @@
 {
   "name": "@kieksme/kieksme-email",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "MJML email templates for the kieks.me design system, precompiled to HTML",
   "type": "module",
   "files": [
@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
-    "@kieksme/kieksme-tokens": "0.3.0",
+    "@kieksme/kieksme-tokens": "0.3.1",
     "@types/mjml": "5.4.2",
     "@types/node": "^24.0.0",
     "eslint": "^9.39.2",
