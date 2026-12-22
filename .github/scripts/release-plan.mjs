@@ -5,21 +5,22 @@ export const packageDirs = ['tokens', 'astro', 'email'];
 
 const TOKENS = '@kieksme/kieksme-tokens';
 
-/** Packages are versioned independently; the root version names the release (`ui-v<root version>`). */
+/** All packages share the root version; the Git tag is that plain version (no prefix). */
 export function validateManifests({ root, catalog, manifests, refType, refName }) {
   if (!root.private || !catalog.private) throw new Error('Workspace root and catalog must remain private');
   const tokens = manifests.find((manifest) => manifest.name === TOKENS);
   if (!tokens) throw new Error(`${TOKENS} is missing from the release`);
+  if (!root.version) throw new Error('The root manifest needs an explicit version');
   for (const manifest of manifests) {
     if (manifest.private || manifest.publishConfig?.access !== 'public') throw new Error(`${manifest.name} must be public and set publishConfig.access to public`);
-    if (!manifest.version) throw new Error(`${manifest.name} needs an explicit version`);
+    if (manifest.version !== root.version) throw new Error(`${manifest.name} must share the root version ${root.version}, found ${manifest.version}`);
   }
   // Everything built in this workspace must use the token version that is released with it.
   for (const manifest of [...manifests, catalog]) {
     const range = manifest.dependencies?.[TOKENS] ?? manifest.devDependencies?.[TOKENS];
     if (range !== undefined && range !== tokens.version) throw new Error(`${manifest.name} must depend on exactly ${TOKENS}@${tokens.version}, found ${range}`);
   }
-  if (refType === 'tag' && refName !== `ui-v${root.version}`) throw new Error(`Release tag must match the root version: expected ui-v${root.version}, got ${refName}`);
+  if (refType === 'tag' && refName !== root.version) throw new Error(`Release tag must be the plain root version: expected ${root.version}, got ${refName}`);
 }
 
 /**

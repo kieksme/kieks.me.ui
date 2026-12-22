@@ -2,7 +2,7 @@ name: Publish UI packages
 
 on:
   push:
-    tags: ['ui-v*']
+    tags: ['[0-9]+.[0-9]+.[0-9]+*']
   workflow_dispatch:
     inputs:
       publish:

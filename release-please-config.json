@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "566ba8217d951767e4114e7b5cdde1ab53de66fb",
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": true,
+  "include-component-in-tag": false,
+  "include-v-in-tag": false,
+  "include-v-in-release-name": false,
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "packages/*/package.json",
+          "glob": true,
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "packages/*/package.json",
+          "glob": true,
+          "jsonpath": "$[dependencies,devDependencies,peerDependencies][?(@property.startsWith('@kieksme/kieksme-'))]"
+        },
+        {
+          "type": "json",
+          "path": "apps/catalog/package.json",
+          "jsonpath": "$[dependencies,devDependencies][?(@property.startsWith('@kieksme/kieksme-'))]"
+        },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.packages[\"\"].version"
+        },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.packages[?(@property.startsWith('packages/') || @property.startsWith('apps/'))].version"
+        },
+        {
+          "type": "json",
+          "path": "package-lock.json",
+          "jsonpath": "$.packages[*][dependencies,devDependencies,peerDependencies][?(@property.startsWith('@kieksme/kieksme-'))]"
+        }
+      ]
+    }
+  }
+}
