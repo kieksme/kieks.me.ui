@@ -31,4 +31,4 @@ jobs:
         if: ${{ steps.release.outputs.release_created == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run release.yml --ref main -f publish=true
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref main -f publish=true
