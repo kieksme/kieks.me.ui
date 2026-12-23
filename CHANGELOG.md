@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/kieksme/kieks.me.ui/compare/0.5.1...0.5.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **astro:** keep shadowless buttons shadowless on hover ([#15](https://github.com/kieksme/kieks.me.ui/issues/15)) ([3b03c17](https://github.com/kieksme/kieks.me.ui/commit/3b03c17911c91eb22aa7fbe6017e666b2e84a156))
+
 ## [0.5.1](https://github.com/kieksme/kieks.me.ui/compare/0.5.0...0.5.1) (2026-12-22)
 
 
