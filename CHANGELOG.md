@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/kieksme/kieks.me.ui/compare/0.5.2...0.5.3) (2026-12-24)
+
+
+### Features
+
+* **astro:** centre button icons and add waiting and success feedback ([#17](https://github.com/kieksme/kieks.me.ui/issues/17)) ([a728889](https://github.com/kieksme/kieks.me.ui/commit/a728889e290fa4232707199ae4379751af63e3c4))
+
 ## [0.5.2](https://github.com/kieksme/kieks.me.ui/compare/0.5.1...0.5.2) (2026-12-22)
 
 
