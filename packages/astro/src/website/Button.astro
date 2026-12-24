@@ -188,4 +188,8 @@ const style = `--pop-shadow: ${shadowColor}; box-shadow: 6px 6px 0 0 ${shadowCol
 }
 </style>
 
-<style>.pop-btn[hidden] { display: none !important; } .pop-btn:disabled { opacity: .5; cursor: not-allowed; }</style>
+<style>.pop-btn[hidden] { display: none !important; } .pop-btn:disabled { opacity: .5; cursor: not-allowed; }
+/* A pressed button that waits for an answer keeps its label and size; set aria-busy="true" on it. */
+.pop-btn[aria-busy="true"] { opacity: 1; cursor: progress; background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, currentColor 14%, transparent) 8px 16px); background-size: 22.627px 22.627px; }
+@media (prefers-reduced-motion: no-preference) { .pop-btn[aria-busy="true"] { animation: pop-btn-busy .7s linear infinite; } }
+@keyframes pop-btn-busy { to { background-position: 22.627px 0; } }</style>

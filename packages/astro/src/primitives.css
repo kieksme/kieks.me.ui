@@ -32,3 +32,17 @@
 .ui-contrast-toggle[aria-pressed=true] {border-width:3px;text-decoration:underline;text-underline-offset:.2em}
 .ui-contrast-toggle:focus-visible {outline:3px solid var(--text-link);outline-offset:4px}
 @media (forced-colors:active) {.ui-radio-control {appearance:auto;forced-color-adjust:auto}.ui-radio-control::before {display:none}.ui-radio-option:has(.ui-radio-control:checked) {outline:2px solid Highlight;box-shadow:none}.ui-contrast-toggle {forced-color-adjust:auto}}
+
+/* A pressed button that waits for an answer keeps its label and size; set aria-busy="true" on it. */
+.ui-button.ui-button[aria-busy=true] {opacity:1;cursor:progress;background-image:repeating-linear-gradient(-45deg,transparent 0 8px,color-mix(in srgb,currentColor 14%,transparent) 8px 16px);background-size:22.627px 22.627px}
+@media (prefers-reduced-motion:no-preference) {
+  .ui-button {transition:transform .15s,box-shadow .15s}
+  .ui-button:active:not(:disabled):not([aria-disabled="true"]) {transform:translate(2px,2px)}
+  .ui-button[aria-busy=true] {animation:ui-busy-stripes .7s linear infinite}
+  .ui-progress::-webkit-progress-value {transition:inline-size .4s ease-out}
+  .ui-dialog[open] {animation:ui-dialog-in .22s cubic-bezier(.3,1.3,.6,1)}
+  .ui-dialog[open]::backdrop {animation:ui-fade-in .22s ease-out}
+}
+@keyframes ui-busy-stripes {to {background-position:22.627px 0}}
+@keyframes ui-dialog-in {from {opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes ui-fade-in {from {opacity:0}}

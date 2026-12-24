@@ -70,5 +70,11 @@ try{
  const assertCentred=async(name,count)=>{const icons=await offCentre();assert.equal(icons.length,count,`${name}: number of icons`);for(const icon of icons)assert.ok(Math.abs(icon.y)<=.5&&Math.abs(icon.x)<=.5,`${name} "${icon.label}" is off centre by x ${icon.x}px, y ${icon.y}px`);};
  for(const variant of ['hell','dunkel']){await open('icon-buttons',variant);await assertCentred(`icon-buttons ${variant}`,18);await open('theme-toggle',variant);await assertCentred(`theme-toggle ${variant}`,7);await open('prev-next-navigation',variant);await assertCentred(`prev-next ${variant}`,2);await open('dialog',variant);await page.getByRole('button',{name:'Informationen öffnen',exact:true}).click();await assertCentred(`dialog ${variant}`,1);}
  console.log('PASS icons are centred in buttons, theme toggles, navigation and dialogs');
+ // Motion gives feedback, but must stop when the person asks for less of it.
+ const running=()=>page.evaluate(()=>[...new Set(document.getAnimations().filter(animation=>animation.playState==='running').map(animation=>animation.animationName).filter(Boolean))].sort());
+ await page.emulateMedia({reducedMotion:'no-preference'});await open('feedback');assert.deepEqual(await running(),['pop-btn-busy','ui-busy-hop','ui-busy-stripes','ui-success-confetti','ui-success-draw','ui-success-pop']);
+ assert.equal(await page.getByRole('button',{name:'Wird gespeichert'}).evaluate(el=>getComputedStyle(el).opacity),'1');await page.waitForTimeout(1200);assert.deepEqual(await running(),['pop-btn-busy','ui-busy-hop','ui-busy-stripes']);
+ await page.emulateMedia({reducedMotion:'reduce'});await open('feedback');assert.deepEqual(await running(),[]);assert.equal(await page.locator('.ui-success-mark svg').isVisible(),true);assert.equal(await page.locator('.ui-success-mark i').first().evaluate(el=>getComputedStyle(el).opacity),'0');
+ await page.emulateMedia({reducedMotion:null});console.log('PASS waiting and success feedback, still with reduced motion');
  assert.deepEqual(errors,[]);console.log('PASS Card/Button variants and mobile form layouts without script errors');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
