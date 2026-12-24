@@ -18,7 +18,7 @@ import Card from '@kieksme/kieksme-astro/components/Card';
 
 The declared Astro peer range is a compatibility target, not evidence that every version has been tested. See the repository release documentation for actual pack/consumer validation results.
 
-General components also include Lead, TextLink, FormField, TextInput, Textarea, Select, Checkbox, RadioGroup, StatusMessage, Progress, Accordion, EmptyState, PrevNextNavigation, MetadataList, ThemeToggle, Dialog and CopyButton. Button and Card expose typed variants, sizes/spacing, shadows and native attributes. Content is explicit; example text lives in the catalog rather than production defaults.
+General components also include Lead, TextLink, FormField, TextInput, Textarea, Select, Checkbox, RadioGroup, StatusMessage, Progress, Accordion, EmptyState, PrevNextNavigation, MetadataList, ThemeToggle, Dialog, CopyButton and Icon. Button and Card expose typed variants, sizes/spacing, shadows and native attributes. Content is explicit; example text lives in the catalog rather than production defaults.
 
 Website-compatible components are available from `@kieksme/kieksme-astro/website/<Name>` and preserve the existing Heading, Button, Lead, TextLink, Note, Logo, Marker, Sticker, Burst, Flames, Halftone, ZigzagDivider, FaqItem, FeatureCard, ServiceCard, SpeechBubble and StepCard contracts. Website Note is a development/editorial marker, not a public status message.
 

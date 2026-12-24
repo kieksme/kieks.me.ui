@@ -21,6 +21,7 @@ Import components from `@kieksme/kieksme-astro/components/<Name>`. Consumers loa
 | Progress | `value:number`, `max=100`, `label:string`, `showValue=true`, optional `id`, `class`; clamps finite value to 0..max |
 | Accordion | required `title`, optional `open=false`, `class`; default slot |
 | EmptyState | required `title`, optional `description`, `class`; default and `actions` slots |
+| Icon | required `name='arrow-left'|'arrow-right'|'close'|'refresh'`, `size=20`, native SVG attributes, `class`. Decorative (`aria-hidden`), so an icon-only button needs its own `aria-label`. Use it instead of text glyphs like `→` or `×`: the brand fonts do not contain the horizontal arrows, so a system font would decide their height. Set the distance to the label with a margin; in the website Button use `slot="icon"`. |
 | PrevNextNavigation | optional `previous`/`next` `{href,label}`, `label='Seitennavigation'`, `class` |
 | MetadataList | `items:{label:string,value:string}[]`, optional `class` |
 | ThemeToggle | `label='Farbdarstellung'`, `persist=false`, `storageKey='kieksme-theme'`, optional `class`; `variant=selection` with three icon buttons (sun/light, moon/dark, computer/system), or `variant=button` as a compact light/dark toggle; `defaultMode`, localized `lightLabel`/`darkLabel`, optional icon slot, `unstyled` for existing headers, and `themeAttribute=false` for legacy class-only styling; accessible group label, pressed state, tooltips and 44px targets. Changes root data-theme and .dark; dispatches ui:theme-change. |

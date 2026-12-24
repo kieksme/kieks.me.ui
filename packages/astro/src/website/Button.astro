@@ -93,6 +93,8 @@ const style = `--pop-shadow: ${shadowColor}; box-shadow: 6px 6px 0 0 ${shadowCol
 :where(h1,h2,h3,h4,p,figure) { margin: 0; }
 :where(button) { background: transparent; text-align: inherit; font: inherit; }
 :where(a) { text-decoration: inherit; }
+/* Part of the website's reset: inline SVGs would sit on the text baseline instead of the centre. */
+:where(.pop-btn) :where(:global(svg:not([hidden]))) { display: block; flex-shrink: 0; }
 }
 
 @layer kieksme-website-utilities {
