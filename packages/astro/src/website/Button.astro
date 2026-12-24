@@ -93,6 +93,8 @@ const style = `--pop-shadow: ${shadowColor}; box-shadow: 6px 6px 0 0 ${shadowCol
 :where(h1,h2,h3,h4,p,figure) { margin: 0; }
 :where(button) { background: transparent; text-align: inherit; font: inherit; }
 :where(a) { text-decoration: inherit; }
+/* Part of the website's reset: inline SVGs would sit on the text baseline instead of the centre. */
+:where(.pop-btn) :where(:global(svg:not([hidden]))) { display: block; flex-shrink: 0; }
 }
 
 @layer kieksme-website-utilities {
@@ -186,4 +188,8 @@ const style = `--pop-shadow: ${shadowColor}; box-shadow: 6px 6px 0 0 ${shadowCol
 }
 </style>
 
-<style>.pop-btn[hidden] { display: none !important; } .pop-btn:disabled { opacity: .5; cursor: not-allowed; }</style>
+<style>.pop-btn[hidden] { display: none !important; } .pop-btn:disabled { opacity: .5; cursor: not-allowed; }
+/* A pressed button that waits for an answer keeps its label and size; set aria-busy="true" on it. */
+.pop-btn[aria-busy="true"] { opacity: 1; cursor: progress; background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, currentColor 14%, transparent) 8px 16px); background-size: 22.627px 22.627px; }
+@media (prefers-reduced-motion: no-preference) { .pop-btn[aria-busy="true"] { animation: pop-btn-busy .7s linear infinite; } }
+@keyframes pop-btn-busy { to { background-position: 22.627px 0; } }</style>

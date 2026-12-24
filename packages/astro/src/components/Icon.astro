@@ -1,0 +1,23 @@
+---
+/**
+ * Decorative icons for buttons and links, drawn from Tabler Icons like the website.
+ * Text glyphs such as "→" are missing in the brand fonts and fall back to a system font,
+ * so their height differs per device. These shapes are centred in their own box instead.
+ */
+import type { HTMLAttributes } from 'astro/types';
+export type IconName = 'arrow-left' | 'arrow-right' | 'close' | 'refresh';
+export type Props = Omit<HTMLAttributes<'svg'>, 'name'> & { name: IconName; size?: number | string };
+const paths: Record<IconName, string> = {
+  'arrow-left': 'M5 12h14M5 12l6 6M5 12l6-6',
+  'arrow-right': 'M5 12h14M13 18l6-6M13 6l6 6',
+  close: 'M18 6 6 18M6 6l12 12',
+  refresh: 'M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4',
+};
+const { name, size = 20, class: className, ...attributes } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+  stroke-linejoin="round" aria-hidden="true" focusable="false" {...attributes} class:list={['ui-icon', className]}><path d={paths[name]} /></svg>
+<style>
+  /* No specificity, so consumer classes can still set display, size and margin. */
+  :where(.ui-icon:not([hidden])) { display: block; flex-shrink: 0; }
+</style>

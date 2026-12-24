@@ -21,6 +21,9 @@ Import components from `@kieksme/kieksme-astro/components/<Name>`. Consumers loa
 | Progress | `value:number`, `max=100`, `label:string`, `showValue=true`, optional `id`, `class`; clamps finite value to 0..max |
 | Accordion | required `title`, optional `open=false`, `class`; default slot |
 | EmptyState | required `title`, optional `description`, `class`; default and `actions` slots |
+| Icon | required `name='arrow-left'|'arrow-right'|'close'|'refresh'`, `size=20`, native SVG attributes, `class`. Decorative (`aria-hidden`), so an icon-only button needs its own `aria-label`. Use it instead of text glyphs like `→` or `×`: the brand fonts do not contain the horizontal arrows, so a system font would decide their height. Set the distance to the label with a margin; in the website Button use `slot="icon"`. |
+| BusyDots | native span attributes, `class`. Decorative hopping squares while something loads; put the explanation in a `role="status"` text next to it. |
+| SuccessMark | `confetti=true`, native span attributes, `class`. Decorative check mark that plays once when it becomes visible. |
 | PrevNextNavigation | optional `previous`/`next` `{href,label}`, `label='Seitennavigation'`, `class` |
 | MetadataList | `items:{label:string,value:string}[]`, optional `class` |
 | ThemeToggle | `label='Farbdarstellung'`, `persist=false`, `storageKey='kieksme-theme'`, optional `class`; `variant=selection` with three icon buttons (sun/light, moon/dark, computer/system), or `variant=button` as a compact light/dark toggle; `defaultMode`, localized `lightLabel`/`darkLabel`, optional icon slot, `unstyled` for existing headers, and `themeAttribute=false` for legacy class-only styling; accessible group label, pressed state, tooltips and 44px targets. Changes root data-theme and .dark; dispatches ui:theme-change. |
@@ -39,6 +42,6 @@ The package carries precompiled utility fallbacks in low-priority CSS layers. A 
 
 `Card`: optional title/text/eyebrow (no demo defaults), `titleHref`, `headingLevel=2|3`, `as=article|section|div`, `variant=surface|muted|brand`, `padding=none|s|m|l`, `shadow=none|ink|aqua`, native attributes/class. Named slots media/header/footer plus default body; header slot replaces title/eyebrow presentation. A title link is confined to the heading so footer actions may remain separate; do not add a nested anchor inside that title.
 
-`Button`: native button attributes, optional href/target/rel/download, optional label (default slot wins), `variant=primary|secondary|ghost`, `size=s|m|l`, `shadow=ink|none`. Disabled links remove href and keyboard focus; submit requires explicit `type=submit`. Defaults retain existing primary/medium/ink appearance.
+`Button`: native button attributes, optional href/target/rel/download, optional label (default slot wins), `variant=primary|secondary|ghost`, `size=s|m|l`, `shadow=ink|none`. Disabled links remove href and keyboard focus; submit requires explicit `type=submit`. Defaults retain existing primary/medium/ink appearance. While an action runs, set `aria-busy="true"` on the pressed button (also on the website Button): it keeps label and size and shows moving stripes. All motion stops with `prefers-reduced-motion`.
 
 Native `hidden` remains effective for controls, links, buttons, cards and progress. Progress hides its complete wrapper when requested.

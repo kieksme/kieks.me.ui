@@ -21,6 +21,10 @@ import Dialog from '@kieksme/kieksme-astro/components/Dialog';
 import CopyButton from '@kieksme/kieksme-astro/components/CopyButton';
 import Card from '@kieksme/kieksme-astro/components/Card';
 import Button from '@kieksme/kieksme-astro/components/Button';
+import BusyDots from '@kieksme/kieksme-astro/components/BusyDots';
+import SuccessMark from '@kieksme/kieksme-astro/components/SuccessMark';
+import Icon from '@kieksme/kieksme-astro/components/Icon';
+import WebsiteButton from '@kieksme/kieksme-astro/website/Button';
 const {kind='Lead',theme='light',error=false,disabled=false,variant='surface',padding='m',shadow='aqua',size='m',progressValue=7,progressMax=20}=Astro.props;
 const options=[{value:'on-site',label:'Vor Ort'},{value:'online',label:'Online mit Referent'},{value:'self',label:'Selbstlernen'}];
 ---
@@ -45,6 +49,15 @@ const options=[{value:'on-site',label:'Vor Ort'},{value:'online',label:'Online m
  {kind==='Dialog'&&<div class="primitive-stack"><Dialog id="first-dialog" title="Kursinformationen" triggerLabel="Informationen öffnen"><p>Diese Vorschau enthält ausschließlich synthetische Daten.</p><TextInput aria-label="Notiz"/></Dialog><Dialog id="second-dialog" title="Weitere Informationen" triggerLabel="Zweiten Dialog öffnen"><p>Ein zweiter unabhängiger Dialog.</p></Dialog></div>}
  {kind==='CopyButton'&&<div class="primitive-stack"><CopyButton value="synthetic-course-reference" label="Kurskennung kopieren"/><CopyButton value="synthetic-other-reference" label="Weitere Kennung kopieren"/></div>}
  {kind==='Card'&&<Card variant={variant} padding={padding} shadow={shadow} title="KI verstehen. Sicher anwenden." eyebrow="Lernen mit kieks.me" text="Wissen wird wirksam, wenn es im Alltag ankommt."><TextLink slot="footer" href="#course">Kurs ansehen</TextLink></Card>}
+ {kind==='Feedback'&&<div class="primitive-stack primitive-icons">
+  <div><Button aria-busy="true" disabled>Wird gespeichert</Button><Button variant="secondary" aria-busy="true">Wird geladen</Button><WebsiteButton aria-busy="true">Wird gesendet</WebsiteButton></div>
+  <div role="status"><BusyDots/>Antwort wird vorbereitet</div>
+  <div class="primitive-success"><SuccessMark/><strong>Modul abgeschlossen</strong></div>
+ </div>}
+ {kind==='IconButtons'&&<div class="primitive-stack primitive-icons">
+  {(['s','m','l'] as const).map(value=><div><Button size={value}>Weiter<Icon name="arrow-right" style="margin-left:.5em"/></Button><Button size={value} variant="secondary"><Icon name="arrow-left" style="margin-right:.5em"/>Zurück</Button><Button size={value} variant="ghost" aria-label={`Schließen ${value}`}><Icon name="close"/></Button><Button size={value} aria-label={`Verschachtelt ${value}`}><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></span></Button></div>)}
+  {(['sm','md','lg'] as const).map(value=><div><WebsiteButton size={value}>Weiter<Icon slot="icon" name="arrow-right" style="margin-left:.5em"/></WebsiteButton><WebsiteButton size={value} href="#icon" variant="secondary">Fremdes Icon<svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></WebsiteButton></div>)}
+ </div>}
  {kind==='Button'&&<Button variant={variant==='surface'?'primary':variant} size={size} shadow={shadow==='none'?'none':'ink'} disabled={disabled}>Weiter zum Kurs</Button>}
  </div><footer>Website-Designwerte · isolierte Komponentenvorschau</footer></section>
-<style>.primitive-example{min-height:100vh;box-sizing:border-box;background:var(--page-bg);color:var(--text-primary);padding:24px;font-family:'Source Sans 3',Arial,sans-serif}.primitive-stage{padding:40px 8px;max-width:54rem;min-width:0}.primitive-stack{display:grid;gap:1.5rem}header,footer{color:var(--text-secondary);font-size:13px}header{border-bottom:1px solid var(--text-secondary);padding-bottom:16px}footer{padding-top:16px}</style>
+<style>.primitive-example{min-height:100vh;box-sizing:border-box;background:var(--page-bg);color:var(--text-primary);padding:24px;font-family:'Source Sans 3',Arial,sans-serif}.primitive-stage{padding:40px 8px;max-width:54rem;min-width:0}.primitive-stack{display:grid;gap:1.5rem}.primitive-icons>div{display:flex;flex-wrap:wrap;gap:1.5rem}header,footer{color:var(--text-secondary);font-size:13px}header{border-bottom:1px solid var(--text-secondary);padding-bottom:16px}footer{padding-top:16px}.primitive-success{align-items:center;padding:2rem}</style>

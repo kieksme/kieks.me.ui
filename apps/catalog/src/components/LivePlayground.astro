@@ -3,6 +3,7 @@ import '@fontsource/hanken-grotesk/700.css';
 import '@fontsource/source-sans-3/400.css';
 import Card from '@kieksme/kieksme-astro/components/Card';
 import Button from '@kieksme/kieksme-astro/components/Button';
+import Icon from '@kieksme/kieksme-astro/components/Icon';
 import WebsiteHeading from '@kieksme/kieksme-astro/website/Heading';
 interface Props {kind?:'Card'|'Button'|'Heading'}
 const {kind='Card'}=Astro.props;
@@ -55,7 +56,7 @@ const shadows={fuchsia:'var(--pop-fuchsia)',aqua:'var(--pop-aqua)',none:'transpa
  </div>
  <div hidden aria-hidden="true">
   {kind==='Card'&&cardVariants.flatMap(variant=>paddings.flatMap(padding=>cardShadows.map(shadow=><template data-playground-template={`${variant}|${padding}|${shadow}`}><Card variant={variant} padding={padding} shadow={shadow} title="Gemeinsam mehr erreichen." text="Wiederverwendbare Bausteine für Website und Kursportal."/></template>)))}
-  {kind==='Button'&&buttonVariants.flatMap(variant=>sizes.flatMap(size=>buttonShadows.flatMap(shadow=>[false,true].flatMap(disabled=>[false,true].map(icon=><template data-playground-template={`${variant}|${size}|${shadow}|${disabled}|${icon}`}><Button variant={variant} size={size} shadow={shadow} disabled={disabled}><span data-playground-button-label>Weiter zum Kurs</span>{icon&&<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-left:.5em"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>}</Button></template>)))))}
+  {kind==='Button'&&buttonVariants.flatMap(variant=>sizes.flatMap(size=>buttonShadows.flatMap(shadow=>[false,true].flatMap(disabled=>[false,true].map(icon=><template data-playground-template={`${variant}|${size}|${shadow}|${disabled}|${icon}`}><Button variant={variant} size={size} shadow={shadow} disabled={disabled}><span data-playground-button-label>Weiter zum Kurs</span>{icon&&<Icon name="arrow-right" style="margin-left:.5em"/>}</Button></template>)))))}
   {kind==='Heading'&&levels.flatMap(level=>headingSizes.flatMap(size=>headingShadows.map(shadow=><template data-playground-template={`${level}|${size}|${shadow}`}><WebsiteHeading level={level} size={size} shadowColor={shadows[shadow]} shadowSize={shadow==='none'?'0 0 0':undefined} class="playground-heading-text">Gemeinsam lernen.</WebsiteHeading></template>)))}
  </div>
  <noscript><p>Für die Live-Einstellungen ist JavaScript erforderlich. Die übrigen Komponentenbeispiele im Katalog sind auch ohne Live Controls verfügbar.</p></noscript>
@@ -79,8 +80,8 @@ const shadows={fuchsia:'var(--pop-fuchsia)',aqua:'var(--pop-aqua)',none:'transpa
      example=`import Card from '@kieksme/kieksme-astro/components/Card';\n\n<Card\n  variant=${quote(get('variant'))}\n  padding=${quote(get('padding'))}\n  shadow=${quote(get('shadow'))}\n  title={${quote(get('title'))}}\n  text={${quote(get('text'))}}\n/>`;
     }else if(root.dataset.kind==='Button'){
      key=[get('variant'),get('size'),get('shadow'),fields.has('disabled'),fields.has('icon')].join('|');
-     const icon=fields.has('icon')?'\n  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">\n    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2" />\n  </svg>':'';
-     example=`import Button from '@kieksme/kieksme-astro/components/Button';\n\n<Button variant=${quote(get('variant'))} size=${quote(get('size'))} shadow=${quote(get('shadow'))}${fields.has('disabled')?' disabled':''}>\n  {${quote(get('label'))}}${icon}\n</Button>`;
+     const icon=fields.has('icon')?'\n  <Icon name="arrow-right" style="margin-left:.5em" />':'';
+     example=`import Button from '@kieksme/kieksme-astro/components/Button';\n${fields.has('icon')?`import Icon from '@kieksme/kieksme-astro/components/Icon';\n`:''}\n<Button variant=${quote(get('variant'))} size=${quote(get('size'))} shadow=${quote(get('shadow'))}${fields.has('disabled')?' disabled':''}>\n  {${quote(get('label'))}}${icon}\n</Button>`;
     }else{
      key=[get('level'),get('size'),get('shadow')].join('|');
      const color=get('shadow')==='none'?'transparent':get('shadow')==='aqua'?'var(--pop-aqua)':'var(--pop-fuchsia)';
