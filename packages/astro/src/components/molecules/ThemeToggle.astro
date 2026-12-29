@@ -1,5 +1,5 @@
 ---
-import ThemeIcon from '../atoms/_ThemeIcon.astro';
+import IconTheme from '../atoms/_IconTheme.astro';
 interface Props {
   label?: string; persist?: boolean; storageKey?: string; class?: string;
   variant?: 'selection' | 'button'; defaultMode?: 'light' | 'dark' | 'system';
@@ -20,11 +20,11 @@ const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }
   {variant === 'button' ? <button type="button" class:list={['ui-theme-button', unstyled && 'ui-theme-unstyled', className]}
     data-ui-theme-flip data-light-label={lightLabel} data-dark-label={darkLabel} aria-label={darkLabel} title={darkLabel}>
     <slot name="icon">
-      <span data-ui-theme-icon="light"><ThemeIcon mode="light" class={iconClass} /></span>
-      <span data-ui-theme-icon="dark" hidden><ThemeIcon mode="dark" class={iconClass} /></span>
+      <span data-ui-theme-icon="light"><IconTheme mode="light" class={iconClass} /></span>
+      <span data-ui-theme-icon="dark" hidden><IconTheme mode="dark" class={iconClass} /></span>
     </slot>
   </button> : modes.map(({ mode, name }) => <button type="button" class="ui-theme-choice" data-ui-theme-mode={mode}
-    aria-label={name} title={name} aria-pressed={mode === 'system' ? 'true' : 'false'}><ThemeIcon mode={mode} /></button>)}
+    aria-label={name} title={name} aria-pressed={mode === 'system' ? 'true' : 'false'}><IconTheme mode={mode} /></button>)}
 </div>
 <style>
   .ui-theme-toggle { display: inline-flex; align-items: center; gap: 4px; }
