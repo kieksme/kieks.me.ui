@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { storyPath } from './story-path.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const output = fileURLToPath(new URL('../playwright-results/', import.meta.url));
@@ -32,11 +33,11 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   assert.equal((await page.goto(base + '/')).status(), 200);
   await page.getByRole('heading', { name: 'kieks.me UI', exact: true }).waitFor();
-  const storyLink = page.locator(`a[href="${prefix}/dashboard/src/stories/button/hell"]`).first();
+  const storyLink = page.locator(`a[href="${prefix}/dashboard/${storyPath('button')}/hell"]`).first();
   await storyLink.click();
-  await page.waitForURL('**/dashboard/src/stories/button/hell');
+  await page.waitForURL(`**/dashboard/${storyPath('button')}/hell`);
   console.log('PASS catalog home and story navigation');
-  const story = (kind, variant) => `${base}/stories/src/stories/${kind}/${variant}/`;
+  const story = (kind, variant) => `${base}/stories/${storyPath(kind)}/${variant}/`;
   for (const theme of ['hell', 'dunkel']) {
     assert.equal((await page.goto(story('button', theme))).status(), 200);
     const button = page.getByRole('button', { name: 'Weiter zum Kurs', exact: true });
@@ -63,8 +64,9 @@ try {
     }
   }
   console.log('PASS logo, heading, card and note in both themes');
+  const websiteMolecules = new Set(['faq-item', 'faq-item-dunkel', 'step-card', 'feature-card', 'service-card', 'speech-bubble']);
   for (const kind of ['heading','heading-dunkel','button','button-dunkel','lead','logo','logo-dunkel','marker','sticker','text-link','zigzag-divider','burst','flames','halftone','faq-item','faq-item-dunkel','step-card','feature-card','service-card','speech-bubble']) {
-    const response = await page.goto(`${base}/stories/src/stories/website/${kind}/`);
+    const response = await page.goto(`${base}/stories/src/stories/website/${websiteMolecules.has(kind) ? 'molecules' : 'atoms'}/${kind}/`);
     assert.equal(response.status(), 200, `Website gallery ${kind}`);
     assert.equal(await page.locator('.website-example').count(), 1);
     const imageStates = await page.locator('.website-stage img').evaluateAll(async images => Promise.all(images.map(async image => { image.loading = 'eager'; try { await image.decode(); return image.naturalWidth > 0; } catch { return false; } })));

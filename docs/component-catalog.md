@@ -6,6 +6,8 @@
 
 Astrobook stellt isolierte Beispiele bereit und unterstützt einen Teil von CSFv3. Ein vollständiger Storybook-Addon-/Controls-Umfang wird nicht behauptet. React-Bausteine sind hier noch nicht implementiert. Die Verbraucheränderungen für Website und Kursportal werden gesondert mit genau denselben gepackten Paketen geprüft; das Budgetportal ist noch nicht migriert.
 
+Die Seitenleiste ordnet die Stories nach Atomic Design in `atoms`, `molecules` und `organisms`, siehe `docs/atomic-design.md`. Daneben stehen `website` (Website-Komponenten), `playground` (Live Controls) und `checks` (technische Prüfzustände).
+
 ## Automatisierte Prüfungen
 
 `npm run build` baut Tokens und alle statischen Storyseiten. `npm test` prüft vier Token-/Herkunftseigenschaften. `npm run test:browser` nutzt Playwright gegen eigene temporäre HTTP-Server: Home und Storynavigation, reale Hell/Dunkel-Farbwerte, Button-Fokus und Disabled-State, Website-Galerie und geladene Assets sowie Screenshots bei 375/1200px ohne horizontalen Overflow. Die ergänzende Primitive-Suite prüft Formularbeziehungen, native Controls, Radio-Tastaturbedienung, Progress, Dialoge samt Fokus, Clipboard-Fehler, synchronisierte Theme-Umschalter, Hidden-Verhalten und Card-/Buttonvarianten. Screenshots sind Prüfartefakte, noch keine freigegebenen visuellen Regression-Baselines. Tests prüfen auch Browserfehler.

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { storyPath } from './story-path.mjs';
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const prefix=(process.env.CATALOG_BASE||'/').replace(/\/$/,'');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -14,7 +15,7 @@ let browser;
 try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox']});
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const url=(kind,variant='hell')=>`http://127.0.0.1:${server.address().port}${prefix}/stories/src/stories/${kind}/${variant}/`;
+ const url=(kind,variant='hell')=>`http://127.0.0.1:${server.address().port}${prefix}/stories/${storyPath(kind)}/${variant}/`;
  const open=async(kind,variant)=>assert.equal((await page.goto(url(kind,variant))).status(),200);
  await open('form-field','fehler');
  const input=page.getByLabel('Dein Name',{exact:false});await input.fill('Synthetische Person');

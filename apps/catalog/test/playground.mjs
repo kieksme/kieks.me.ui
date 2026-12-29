@@ -5,6 +5,7 @@ import {existsSync} from 'node:fs';
 import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import { storyPath } from './story-path.mjs';
 const root=fileURLToPath(new URL('../dist/',import.meta.url));
 const prefix=(process.env.CATALOG_BASE||'/').replace(/\/$/,'');
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -15,7 +16,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1200,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const base=`http://127.0.0.1:${server.address().port}${prefix}`;
- const open=async(kind)=>{assert.equal((await page.goto(`${base}/stories/src/stories/live-playground/${kind}/`)).status(),200);await page.locator('[data-playground-canvas] > *').waitFor()};
+ const open=async(kind)=>{assert.equal((await page.goto(`${base}/stories/${storyPath('live-playground')}/${kind}/`)).status(),200);await page.locator('[data-playground-canvas] > *').waitFor()};
  const canvas=()=>page.locator('[data-playground-canvas]');
  await page.goto(base+'/');assert.ok(await page.locator('a[href*="live-playground"]').count());
  await open('card');
