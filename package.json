@@ -9,6 +9,9 @@
     "packages/email",
     "apps/catalog"
   ],
+  "overrides": {
+    "@astrojs/language-server": "~2.16.6"
+  },
   "engines": {
     "node": ">=24"
   },
@@ -16,7 +19,7 @@
     "build": "npm run build --workspace @kieksme/kieksme-tokens && npm run build --workspace @kieksme/kieksme-email && npm run build --workspace @kieksme/catalog",
     "test": "npm run test:release && npm run test --workspace @kieksme/kieksme-tokens && npm run test --workspace @kieksme/kieksme-astro && npm run test --workspace @kieksme/kieksme-email",
     "test:release": "node --test .github/scripts/*.test.mjs",
-    "lint": "npm run lint --workspace @kieksme/kieksme-email && npm run typecheck --workspace @kieksme/kieksme-email",
+    "lint": "npm run lint --workspace @kieksme/kieksme-email && npm run typecheck --workspace @kieksme/kieksme-email && npm run typecheck --workspace @kieksme/kieksme-astro",
     "dev": "npm run build --workspace @kieksme/kieksme-tokens && npm run dev --workspace @kieksme/catalog",
     "test:browser": "npm run test:browser --workspace @kieksme/kieksme-email && npm run test:browser --workspace @kieksme/catalog"
   }

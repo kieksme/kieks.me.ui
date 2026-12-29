@@ -1,0 +1,74 @@
+---
+/**
+ * Text that appears as random characters and decodes itself from left to right when it scrolls into view.
+ * Every character keeps its width, so nothing around it moves. Screen readers always get the final text.
+ */
+import type { HTMLAttributes } from 'astro/types';
+export type Props = HTMLAttributes<'span'> & {
+  text: string;
+  /** Milliseconds until the last character is readable. */
+  duration?: number;
+  /** Play again when the pointer enters the text. */
+  replayOnHover?: boolean;
+};
+const { text, duration = 900, replayOnHover = false, class: className, ...attributes } = Astro.props;
+---
+<span {...attributes} class:list={['ui-text-decode', className]} data-ui-text-decode data-duration={duration}
+  data-replay={replayOnHover ? 'hover' : undefined}>{text}</span>
+<style is:global>
+  .ui-text-decode-char { position: relative; color: transparent; text-shadow: none; }
+  .ui-text-decode-char::after { content: attr(data-glyph); position: absolute; left: 50%; top: 0; line-height: normal; transform: translateX(-50%); color: var(--text-link); }
+</style>
+<script>
+  import { initialise, onceVisible, prefersReducedMotion } from '../../scripts/motion';
+
+  const glyphs = 'ABCDEFGHKLMNPRSTUVXYZ0123456789#%&+=?';
+  const randomGlyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+
+  function decode(element: HTMLElement) {
+    if (element.dataset.decoding || prefersReducedMotion()) return;
+    const text = element.textContent ?? '';
+    const duration = Number(element.dataset.duration);
+    element.dataset.decoding = 'true';
+
+    const accessible = document.createElement('span');
+    accessible.className = 'ui-visually-hidden';
+    accessible.textContent = text;
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    const pending: HTMLElement[] = [];
+    for (const { segment } of new Intl.Segmenter().segment(text)) {
+      if (!/^[\p{L}\p{N}]/u.test(segment)) { visual.append(segment); continue; }
+      const character = document.createElement('span');
+      character.className = 'ui-text-decode-char';
+      character.textContent = segment;
+      character.dataset.glyph = randomGlyph();
+      visual.append(character);
+      pending.push(character);
+    }
+    element.replaceChildren(accessible, visual);
+
+    const count = pending.length;
+    const start = performance.now();
+    let lastSwap = start;
+    const frame = (now: number) => {
+      const solved = Math.min(count, Math.floor(((now - start) / duration) * count));
+      while (count - pending.length < solved) {
+        const character = pending.shift()!;
+        character.replaceWith(character.textContent ?? '');
+      }
+      if (now - lastSwap > 45) {
+        lastSwap = now;
+        pending.forEach((character) => { character.dataset.glyph = randomGlyph(); });
+      }
+      if (pending.length) requestAnimationFrame(frame);
+      else { element.textContent = text; delete element.dataset.decoding; }
+    };
+    requestAnimationFrame(frame);
+  }
+
+  initialise('[data-ui-text-decode]', (element) => {
+    onceVisible(element, () => decode(element));
+    if (element.dataset.replay === 'hover') element.addEventListener('pointerenter', () => decode(element));
+  });
+</script>

@@ -1,0 +1,64 @@
+---
+/**
+ * Overlapping avatars that fan out on hover, tap or keyboard. The width of the open fan is reserved,
+ * so neighbouring content does not move.
+ */
+import type { HTMLAttributes } from 'astro/types';
+export type Props = Omit<HTMLAttributes<'div'>, 'aria-label'> & {
+  /** Without `src` the initials are shown. */
+  people: { name: string; src?: string }[];
+  /** Accessible name of the group and of the button that opens the fan. */
+  label: string;
+  size?: 's' | 'm' | 'l';
+};
+const { people, label, size = 'm', class: className, ...attributes } = Astro.props;
+const initials = (name: string) => {
+  const words = name.trim().split(/\s+/);
+  return [words[0], words.length > 1 ? words.at(-1) : ''].map((word) => [...(word ?? '')][0] ?? '').join('').toUpperCase();
+};
+const middle = (people.length - 1) / 2;
+---
+<div {...attributes} class:list={['ui-avatars', `ui-avatars-${size}`, className]} style={`--count: ${people.length}`} data-ui-avatars>
+  <ul role="list" aria-label={label}>
+    {people.map(({ name, src }, index) => <li style={`--index: ${index}; --turn: ${index - middle}; --drop: ${(index - middle) ** 2}`}>
+      {src ? <img src={src} alt={name} loading="lazy" decoding="async" /> : <span role="img" aria-label={name}>{initials(name)}</span>}
+    </li>)}
+  </ul>
+  <button type="button" aria-expanded="false" aria-label={label} hidden></button>
+</div>
+<style>
+  :where(.ui-avatars:not([hidden])) { display: block; }
+  .ui-avatars { --size: 3.5rem; --step: calc(var(--size) * 1.15); position: relative; container-type: inline-size; box-sizing: border-box;
+    width: calc(var(--size) + (var(--count) - 1) * var(--step)); max-width: 100%; }
+  .ui-avatars-s { --size: 2.5rem; }
+  .ui-avatars-l { --size: 5rem; }
+  .ui-avatars ul { position: relative; height: var(--size); margin: 0; padding: 0; list-style: none; }
+  .ui-avatars li { --open-step: min(var(--step), (100cqi - var(--size)) / max(1, var(--count) - 1));
+    position: absolute; inset: 0 auto auto 0; z-index: calc(var(--count) - var(--index)); width: var(--size); height: var(--size); margin: 0;
+    transform: translateX(calc(var(--index) * min(var(--size) * .75, var(--open-step)))); transform-origin: 50% 100%; }
+  .ui-avatars :is(img, span) { box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 100%; object-fit: cover;
+    border: 3px solid var(--ink); background: var(--pop-aqua); color: var(--pop-navy);
+    font: 800 calc(var(--size) * .34)/1 'Hanken Grotesk', Arial, sans-serif; }
+  .ui-avatars li:nth-child(3n + 2) :is(img, span) { background: var(--pop-white); }
+  .ui-avatars li:nth-child(3n) :is(img, span) { background: var(--pop-navy); color: var(--pop-white); }
+  .ui-avatars button { position: absolute; inset: 0; z-index: calc(var(--count) + 1); width: 100%; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .ui-avatars button:focus-visible { outline: 3px solid var(--text-link); outline-offset: 6px; }
+  .ui-avatars:has(button[aria-expanded=true]) li { transform: translateX(calc(var(--index) * var(--open-step)))
+    translateY(calc(var(--drop) * var(--size) * .025)) rotate(calc(var(--turn) * 4deg)); }
+  @media (hover: hover) {
+    .ui-avatars:hover li { transform: translateX(calc(var(--index) * var(--open-step)))
+      translateY(calc(var(--drop) * var(--size) * .025)) rotate(calc(var(--turn) * 4deg)); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-avatars li { transition: transform .4s cubic-bezier(.3, 1.5, .6, 1); transition-delay: calc(var(--index) * 25ms); }
+  }
+</style>
+<script>
+  import { initialise } from '../../scripts/motion';
+
+  initialise('[data-ui-avatars]', (group) => {
+    const button = group.querySelector('button')!;
+    button.hidden = false;
+    button.addEventListener('click', () => button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')));
+  });
+</script>

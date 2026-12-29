@@ -1,6 +1,6 @@
 # @kieksme/kieksme-astro
 
-Astro source-component package for kieks.me, version 0.2.0. It contains 22 general components and 17 website-compatible components. Components are exported as `.astro` sources so the consuming Astro build handles their compilation and bundled SVG assets.
+Astro source-component package for kieks.me, version 0.2.0. It contains 30 general components and 17 website-compatible components. Components are exported as `.astro` sources so the consuming Astro build handles their compilation and bundled SVG assets.
 
 ```astro
 ---
@@ -18,7 +18,7 @@ import Card from '@kieksme/kieksme-astro/components/Card';
 
 The declared Astro peer range is a compatibility target, not evidence that every version has been tested. See the repository release documentation for actual pack/consumer validation results.
 
-General components also include Lead, TextLink, FormField, TextInput, Textarea, Select, Checkbox, RadioGroup, StatusMessage, Progress, Accordion, EmptyState, PrevNextNavigation, MetadataList, ThemeToggle, Dialog, CopyButton, Icon, BusyDots and SuccessMark. Button and Card expose typed variants, sizes/spacing, shadows and native attributes. Content is explicit; example text lives in the catalog rather than production defaults.
+General components also include Lead, TextLink, FormField, TextInput, Textarea, Select, Checkbox, RadioGroup, StatusMessage, Progress, Accordion, EmptyState, PrevNextNavigation, MetadataList, ThemeToggle, Dialog, CopyButton, Icon, BusyDots and SuccessMark. TextDecode, Odometer, AvatarGroup, SwipeActions, DeletableItem, SortableList, DepthCarousel and ToastStack add animated interaction. Button and Card expose typed variants, sizes/spacing, shadows and native attributes. Content is explicit; example text lives in the catalog rather than production defaults.
 
 The original website components share the `components/<Name>` import namespace, including PopHeading, PopButton, PopLead, PopTextLink, PreviewNote and BrandLogo. Existing `website/<Name>` imports are compatibility aliases. PreviewNote renders in development and preview environments configured with `PUBLIC_SHOW_NOTES=true`.
 
