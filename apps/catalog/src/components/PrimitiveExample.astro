@@ -24,7 +24,7 @@ import Button from '@kieksme/kieksme-astro/components/Button';
 import BusyDots from '@kieksme/kieksme-astro/components/BusyDots';
 import SuccessMark from '@kieksme/kieksme-astro/components/SuccessMark';
 import Icon from '@kieksme/kieksme-astro/components/Icon';
-import WebsiteButton from '@kieksme/kieksme-astro/website/Button';
+import PopButton from '@kieksme/kieksme-astro/components/PopButton';
 const {kind='Lead',theme='light',error=false,disabled=false,variant='surface',padding='m',shadow='aqua',size='m',progressValue=7,progressMax=20}=Astro.props;
 const options=[{value:'on-site',label:'Vor Ort'},{value:'online',label:'Online mit Referent'},{value:'self',label:'Selbstlernen'}];
 ---
@@ -50,13 +50,13 @@ const options=[{value:'on-site',label:'Vor Ort'},{value:'online',label:'Online m
  {kind==='CopyButton'&&<div class="primitive-stack"><CopyButton value="synthetic-course-reference" label="Kurskennung kopieren"/><CopyButton value="synthetic-other-reference" label="Weitere Kennung kopieren"/></div>}
  {kind==='Card'&&<Card variant={variant} padding={padding} shadow={shadow} title="KI verstehen. Sicher anwenden." eyebrow="Lernen mit kieks.me" text="Wissen wird wirksam, wenn es im Alltag ankommt."><TextLink slot="footer" href="#course">Kurs ansehen</TextLink></Card>}
  {kind==='Feedback'&&<div class="primitive-stack primitive-icons">
-  <div><Button aria-busy="true" disabled>Wird gespeichert</Button><Button variant="secondary" aria-busy="true">Wird geladen</Button><WebsiteButton aria-busy="true">Wird gesendet</WebsiteButton></div>
+  <div><Button aria-busy="true" disabled>Wird gespeichert</Button><Button variant="secondary" aria-busy="true">Wird geladen</Button><PopButton aria-busy="true">Wird gesendet</PopButton></div>
   <div role="status"><BusyDots/>Antwort wird vorbereitet</div>
   <div class="primitive-success"><SuccessMark/><strong>Modul abgeschlossen</strong></div>
  </div>}
  {kind==='IconButtons'&&<div class="primitive-stack primitive-icons">
   {(['s','m','l'] as const).map(value=><div><Button size={value}>Weiter<Icon name="arrow-right" style="margin-left:.5em"/></Button><Button size={value} variant="secondary"><Icon name="arrow-left" style="margin-right:.5em"/>Zurück</Button><Button size={value} variant="ghost" aria-label={`Schließen ${value}`}><Icon name="close"/></Button><Button size={value} aria-label={`Verschachtelt ${value}`}><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></span></Button></div>)}
-  {(['sm','md','lg'] as const).map(value=><div><WebsiteButton size={value}>Weiter<Icon slot="icon" name="arrow-right" style="margin-left:.5em"/></WebsiteButton><WebsiteButton size={value} href="#icon" variant="secondary">Fremdes Icon<svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></WebsiteButton></div>)}
+  {(['sm','md','lg'] as const).map(value=><div><PopButton size={value}>Weiter<Icon slot="icon" name="arrow-right" style="margin-left:.5em"/></PopButton><PopButton size={value} href="#icon" variant="secondary">Fremdes Icon<svg slot="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg></PopButton></div>)}
  </div>}
  {kind==='Button'&&<Button variant={variant==='surface'?'primary':variant} size={size} shadow={shadow==='none'?'none':'ink'} disabled={disabled}>Weiter zum Kurs</Button>}
  </div><footer>Website-Designwerte · isolierte Komponentenvorschau</footer></section>

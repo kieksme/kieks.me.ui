@@ -1,0 +1,41 @@
+---
+import PopHeading from '@kieksme/kieksme-astro/components/PopHeading';
+import PopButton from '@kieksme/kieksme-astro/components/PopButton';
+import PopLead from '@kieksme/kieksme-astro/components/PopLead';
+import BrandLogo from '@kieksme/kieksme-astro/components/BrandLogo';
+import Marker from '@kieksme/kieksme-astro/components/Marker';
+import Sticker from '@kieksme/kieksme-astro/components/Sticker';
+import PopTextLink from '@kieksme/kieksme-astro/components/PopTextLink';
+import ZigzagDivider from '@kieksme/kieksme-astro/components/ZigzagDivider';
+import Burst from '@kieksme/kieksme-astro/components/Burst';
+import Flames from '@kieksme/kieksme-astro/components/Flames';
+import Halftone from '@kieksme/kieksme-astro/components/Halftone';
+import FaqItem from '@kieksme/kieksme-astro/components/FaqItem';
+import StepCard from '@kieksme/kieksme-astro/components/StepCard';
+import FeatureCard from '@kieksme/kieksme-astro/components/FeatureCard';
+import ServiceCard from '@kieksme/kieksme-astro/components/ServiceCard';
+import SpeechBubble from '@kieksme/kieksme-astro/components/SpeechBubble';
+const { kind = 'PopHeading', theme = 'light', ...input } = Astro.props;
+const components = { PopHeading, PopButton, PopLead, BrandLogo, Marker, Sticker, PopTextLink, ZigzagDivider, Burst, Flames, Halftone, FaqItem, StepCard, FeatureCard, ServiceCard, SpeechBubble };
+const Component = components[kind];
+const defaults = {
+  PopHeading: { size: 'l' }, PopButton: { text: 'Gemeinsam starten' }, BrandLogo: { layout: 'horizontal', isAnimated: false },
+  PopTextLink: { href: 'https://kieks.me' }, Burst: { width: 160, height: 160, spin: false },
+  Halftone: { width: 260, height: 180 }, FaqItem: { title: 'Wie lernen wir gemeinsam?', open: true },
+  StepCard: { num: '01', title: 'gemeinsam starten', description: 'Ein klarer nächster Schritt.', accent: 'aqua' },
+  FeatureCard: { title: 'Wissen wird wirksam', description: 'Verständlich, praktisch und gemeinsam.', edge: 'fuchsia' },
+  ServiceCard: { num: '01', title: 'KI-Kompetenz', description: 'Verantwortungsvoll mit KI arbeiten.', href: 'https://kieks.me', linkText: 'Mehr erfahren', headColor: 'aqua' },
+};
+const componentProps = { ...defaults[kind], ...input };
+const text = kind === 'PopHeading' ? 'gemeinsam weiterdenken' : kind === 'Sticker' ? 'Wissen teilen' : 'Klare Inhalte. Eine gemeinsame Gestaltung für Website und Kurse.';
+---
+
+<section data-theme={theme} class:list={['brand-example', { dark: theme === 'dark' }]}>
+  <header><span>{kind}</span><span>{theme === 'dark' ? 'Dunkel' : 'Hell'}</span></header>
+  <div class="brand-stage"><Component {...componentProps}>{text}</Component></div>
+</section>
+<style>
+.brand-example { min-height:100vh;box-sizing:border-box;background:var(--page-bg);color:var(--text-primary);padding:24px;font-family:'Source Sans 3',Arial,sans-serif;--aw-font-heading:'Hanken Grotesk';--aw-font-sans:'Source Sans 3'; }
+header { font-size:13px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:24px;border-bottom:1px solid var(--text-secondary);padding-bottom:16px; }
+.brand-stage { position:relative;max-width:720px;min-height:240px;padding:48px 12px;box-sizing:border-box; }
+</style>

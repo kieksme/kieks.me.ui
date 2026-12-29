@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
-import {resolve,extname} from 'node:path';
+import {resolve,extname,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import { storyPath } from './story-path.mjs';
@@ -16,9 +16,14 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||(existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1200,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const base=`http://127.0.0.1:${server.address().port}${prefix}`;
- const open=async(kind)=>{assert.equal((await page.goto(`${base}/stories/${storyPath('live-playground')}/${kind}/`)).status(),200);await page.locator('[data-playground-canvas] > *').waitFor()};
+ const open=async(kind)=>{assert.equal((await page.goto(`${base}/stories/${storyPath(`${kind}-controls`)}/${kind}-controls/`)).status(),200);await page.locator('[data-playground-canvas] > *').waitFor()};
  const canvas=()=>page.locator('[data-playground-canvas]');
- await page.goto(base+'/');assert.ok(await page.locator('a[href*="live-playground"]').count());
+ await page.goto(base+'/');
+ for (const kind of ['card', 'button', 'heading']) {
+  const path = storyPath(`${kind}-controls`);
+  assert.equal(dirname(path), dirname(storyPath(kind)));
+  assert.ok(await page.locator(`a[href$="/${path}/${kind}-controls"]`).count());
+ }
  await open('card');
  const originalPadding=await canvas().locator('.ui-card').evaluate(el=>getComputedStyle(el).padding);
  await page.getByLabel('Innenabstand',{exact:true}).selectOption('s');assert.notEqual(await canvas().locator('.ui-card').evaluate(el=>getComputedStyle(el).padding),originalPadding);
@@ -46,7 +51,7 @@ try{
  await page.getByLabel('Textschatten',{exact:true}).selectOption('aqua');assert.ok((await canvas().locator('h3').evaluate(el=>getComputedStyle(el).textShadow)).includes('0, 255, 220'));
  await page.getByLabel('Textschatten',{exact:true}).selectOption('none');assert.ok((await page.locator('[data-playground-code]').textContent()).includes('shadowSize="0 0 0"'));assert.equal(await canvas().locator('h3').getAttribute('style'),'color: var(--text-primary); text-shadow: 0 0 0 transparent;');
  await page.getByLabel('Überschrift',{exact:true}).fill('<b>Nur Text</b>');assert.equal(await canvas().locator('h3').textContent(),'<b>Nur Text</b>');assert.equal(await canvas().locator('b').count(),0);
- console.log('PASS real WebsiteHeading level/size/shadow props and safe slot text');
+ console.log('PASS real PopHeading level/size/shadow props and safe slot text');
  for(const kind of ['card','button','heading']){await open(kind);await page.setViewportSize({width:375,height:850});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const control=page.locator('form select').first();await control.focus();assert.equal(await control.evaluate(el=>el===document.activeElement),true);assert.notEqual(await control.evaluate(el=>getComputedStyle(el).outlineStyle),'none');}
  await open('card');await page.evaluate(()=>{const original=document.querySelector('[data-live-playground]');const clone=original.cloneNode(true);delete clone.dataset.ready;document.body.append(clone);document.dispatchEvent(new Event('astro:page-load'))});const instances=page.locator('[data-live-playground]');assert.equal(await instances.count(),2);await instances.nth(1).getByLabel('Titel',{exact:true}).fill('Zweite Instanz');assert.equal(await instances.nth(1).locator('[data-playground-canvas] h2').textContent(),'Zweite Instanz');assert.equal(await instances.nth(0).locator('[data-playground-canvas] h2').textContent(),'Gemeinsam mehr erreichen.');
  assert.deepEqual(errors,[]);console.log('PASS mobile layout, keyboard focus and no page errors');
