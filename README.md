@@ -47,3 +47,7 @@ Siehe `docs/migration.md` und `docs/releases.md`. Keine Produktivänderung oder 
 Der interaktive Katalog ist für `https://ui.kieks.me` vorgesehen. Allgemeine Anleitungen und Beiträge gehören ins GitHub-Wiki; versionsabhängige technische Dokumentation bleibt mit dem Code unter `docs/`. Das Wiki wird durch den Build nicht automatisch veröffentlicht.
 
 GitHub Pages verwendet `.github/workflows/pages.yml`. Der Workflow liest Origin und Basispfad aus der Pages-Konfiguration, baut den Katalog und veröffentlicht `apps/catalog/dist`. Solange keine Custom Domain eingerichtet ist, gilt der GitHub-Projektpfad `/kieks.me.ui`. Für die Custom Domain sind in Pages `ui.kieks.me` und bei IONOS ein CNAME `ui` auf `kieksme.github.io` einzurichten; anschließend DNS und HTTPS prüfen. Vorhandene Website- und Mail-Records bleiben erhalten.
+
+## Homelab CI runners
+
+General CI jobs run in the `homelab-public` organization runner group. Public repositories never use `homelab-private`. Existing private deployment boundaries are preserved. A matching online runner must be available; otherwise jobs queue. Publishing jobs with provider-specific runner requirements are reviewed separately.
