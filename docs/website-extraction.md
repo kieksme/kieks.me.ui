@@ -2,10 +2,10 @@
 
 Die Website bleibt die gestalterische Referenz. Die übernommenen Bausteine liegen zusammen mit den übrigen Paketkomponenten unter `packages/astro/src/components/`.
 
-- Atome: PopHeading, PopButton, PopLead, BrandLogo, Marker, PreviewNote, Sticker, PopTextLink, ZigzagDivider, Burst, Flames und Halftone.
-- Moleküle: FaqItem, StepCard, FeatureCard, ServiceCard und SpeechBubble.
+- Atome: HeadingPop, ButtonPop, LeadPop, LogoBrand, Marker, NotePreview, Sticker, TextLinkPop, ZigzagDivider, Burst, Flames und Halftone.
+- Moleküle: FaqItem, CardStep, CardFeature, CardService und SpeechBubble.
 
-Neue Imports verwenden `@kieksme/kieksme-astro/components/PopHeading`. Bestehende Imports wie `@kieksme/kieksme-astro/website/Heading` zeigen als Alias auf dieselbe Datei.
+Imports verwenden `@kieksme/kieksme-astro/components/HeadingPop`. Die früheren Pfade unter `website/` sind entfallen, die Zuordnung steht in `docs/atomic-design.md`.
 
 ## Erhaltene Verträge
 
@@ -13,7 +13,7 @@ Größen, Farben, Schatten, Rotationen, Slots, Linkziele und dekorative Variante
 
 Button und TextLink reichen zusätzlich native HTML-Attribute wie `id`, `hidden`, `disabled`, `aria-*` und `data-*` weiter, soweit sie zum Element passen. Ein Button kann über den benannten Slot `icon` ein Icon erhalten. Die Website rendert ihre bisherigen `astro-icon`-Icons in diesem Slot; das Paket setzt deshalb keine Icon-Integration voraus. Logo erlaubt optional `lightSrc` und `darkSrc`; die Website behält damit ihre bisherigen Asset-URLs, während andere Verbraucher die mitgelieferten Original-SVGs nutzen können.
 
-PreviewNote ist weiterhin eine Preview-Markierung und wird gemäß bestehender DEV-/`PUBLIC_SHOW_NOTES`-Regel ausgeblendet. Das ist kein öffentliches Status-/Fehlermeldungs-Element; dafür gibt es allgemeine Primitives.
+NotePreview ist weiterhin eine Preview-Markierung und wird gemäß bestehender DEV-/`PUBLIC_SHOW_NOTES`-Regel ausgeblendet. Das ist kein öffentliches Status-/Fehlermeldungs-Element; dafür gibt es allgemeine Primitives.
 
 ## CSS und Assets
 

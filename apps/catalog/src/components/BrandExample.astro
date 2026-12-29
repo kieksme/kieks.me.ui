@@ -1,33 +1,33 @@
 ---
-import PopHeading from '@kieksme/kieksme-astro/components/PopHeading';
-import PopButton from '@kieksme/kieksme-astro/components/PopButton';
-import PopLead from '@kieksme/kieksme-astro/components/PopLead';
-import BrandLogo from '@kieksme/kieksme-astro/components/BrandLogo';
+import HeadingPop from '@kieksme/kieksme-astro/components/HeadingPop';
+import ButtonPop from '@kieksme/kieksme-astro/components/ButtonPop';
+import LeadPop from '@kieksme/kieksme-astro/components/LeadPop';
+import LogoBrand from '@kieksme/kieksme-astro/components/LogoBrand';
 import Marker from '@kieksme/kieksme-astro/components/Marker';
 import Sticker from '@kieksme/kieksme-astro/components/Sticker';
-import PopTextLink from '@kieksme/kieksme-astro/components/PopTextLink';
+import TextLinkPop from '@kieksme/kieksme-astro/components/TextLinkPop';
 import ZigzagDivider from '@kieksme/kieksme-astro/components/ZigzagDivider';
 import Burst from '@kieksme/kieksme-astro/components/Burst';
 import Flames from '@kieksme/kieksme-astro/components/Flames';
 import Halftone from '@kieksme/kieksme-astro/components/Halftone';
 import FaqItem from '@kieksme/kieksme-astro/components/FaqItem';
-import StepCard from '@kieksme/kieksme-astro/components/StepCard';
-import FeatureCard from '@kieksme/kieksme-astro/components/FeatureCard';
-import ServiceCard from '@kieksme/kieksme-astro/components/ServiceCard';
+import CardStep from '@kieksme/kieksme-astro/components/CardStep';
+import CardFeature from '@kieksme/kieksme-astro/components/CardFeature';
+import CardService from '@kieksme/kieksme-astro/components/CardService';
 import SpeechBubble from '@kieksme/kieksme-astro/components/SpeechBubble';
-const { kind = 'PopHeading', theme = 'light', ...input } = Astro.props;
-const components = { PopHeading, PopButton, PopLead, BrandLogo, Marker, Sticker, PopTextLink, ZigzagDivider, Burst, Flames, Halftone, FaqItem, StepCard, FeatureCard, ServiceCard, SpeechBubble };
+const { kind = 'HeadingPop', theme = 'light', ...input } = Astro.props;
+const components = { HeadingPop, ButtonPop, LeadPop, LogoBrand, Marker, Sticker, TextLinkPop, ZigzagDivider, Burst, Flames, Halftone, FaqItem, CardStep, CardFeature, CardService, SpeechBubble };
 const Component = components[kind];
 const defaults = {
-  PopHeading: { size: 'l' }, PopButton: { text: 'Gemeinsam starten' }, BrandLogo: { layout: 'horizontal', isAnimated: false },
-  PopTextLink: { href: 'https://kieks.me' }, Burst: { width: 160, height: 160, spin: false },
+  HeadingPop: { size: 'l' }, ButtonPop: { text: 'Gemeinsam starten' }, LogoBrand: { layout: 'horizontal', isAnimated: false },
+  TextLinkPop: { href: 'https://kieks.me' }, Burst: { width: 160, height: 160, spin: false },
   Halftone: { width: 260, height: 180 }, FaqItem: { title: 'Wie lernen wir gemeinsam?', open: true },
-  StepCard: { num: '01', title: 'gemeinsam starten', description: 'Ein klarer nächster Schritt.', accent: 'aqua' },
-  FeatureCard: { title: 'Wissen wird wirksam', description: 'Verständlich, praktisch und gemeinsam.', edge: 'fuchsia' },
-  ServiceCard: { num: '01', title: 'KI-Kompetenz', description: 'Verantwortungsvoll mit KI arbeiten.', href: 'https://kieks.me', linkText: 'Mehr erfahren', headColor: 'aqua' },
+  CardStep: { num: '01', title: 'gemeinsam starten', description: 'Ein klarer nächster Schritt.', accent: 'aqua' },
+  CardFeature: { title: 'Wissen wird wirksam', description: 'Verständlich, praktisch und gemeinsam.', edge: 'fuchsia' },
+  CardService: { num: '01', title: 'KI-Kompetenz', description: 'Verantwortungsvoll mit KI arbeiten.', href: 'https://kieks.me', linkText: 'Mehr erfahren', headColor: 'aqua' },
 };
 const componentProps = { ...defaults[kind], ...input };
-const text = kind === 'PopHeading' ? 'gemeinsam weiterdenken' : kind === 'Sticker' ? 'Wissen teilen' : 'Klare Inhalte. Eine gemeinsame Gestaltung für Website und Kurse.';
+const text = kind === 'HeadingPop' ? 'gemeinsam weiterdenken' : kind === 'Sticker' ? 'Wissen teilen' : 'Klare Inhalte. Eine gemeinsame Gestaltung für Website und Kurse.';
 ---
 
 <section data-theme={theme} class:list={['brand-example', { dark: theme === 'dark' }]}>

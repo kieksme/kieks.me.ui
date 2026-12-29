@@ -73,10 +73,10 @@ try {
   }
   console.log('PASS logo, heading, card and note in both themes');
   const brandExamples = [
-    ['pop-heading', 'hell', 'dunkel'], ['pop-button', 'hell', 'dunkel'], ['pop-lead'],
-    ['brand-logo', 'hell', 'dunkel'], ['marker'], ['sticker'], ['pop-text-link'], ['zigzag-divider'],
+    ['heading-pop', 'hell', 'dunkel'], ['button-pop', 'hell', 'dunkel'], ['lead-pop'],
+    ['logo-brand', 'hell', 'dunkel'], ['marker'], ['sticker'], ['text-link-pop'], ['zigzag-divider'],
     ['burst'], ['flames'], ['halftone'], ['faq-item', 'hell', 'dunkel'],
-    ['step-card'], ['feature-card'], ['service-card'], ['speech-bubble'],
+    ['card-step'], ['card-feature'], ['card-service'], ['speech-bubble'],
   ];
   for (const [kind, ...variants] of brandExamples) {
     for (const variant of variants.length ? variants : [kind]) {
@@ -85,7 +85,7 @@ try {
       assert.equal(await page.locator('.brand-example').count(), 1);
       const imageStates = await page.locator('.brand-stage img').evaluateAll(async images => Promise.all(images.map(async image => { image.loading = 'eager'; try { await image.decode(); return image.naturalWidth > 0; } catch { return false; } })));
       assert.ok(imageStates.every(Boolean), `Bundled assets for ${kind}`);
-      if (kind === 'brand-logo') assert.ok(imageStates.length > 0);
+      if (kind === 'logo-brand') assert.ok(imageStates.length > 0);
     }
   }
   console.log('PASS brand component variants and bundled assets');
