@@ -1,11 +1,11 @@
 # Website-Komponenten als wiederverwendbares Paket
 
-Die Website bleibt die gestalterische Referenz. Die folgenden bestehenden Bausteine sind mit ihren bisherigen Props und Varianten in `packages/astro/src/website/` übernommen:
+Die Website bleibt die gestalterische Referenz. Die übernommenen Bausteine liegen zusammen mit den übrigen Paketkomponenten unter `packages/astro/src/components/`.
 
-- Atome (`website/atoms`): Heading, Button, Lead, Logo, Marker, Note, Sticker, TextLink, ZigzagDivider, Burst, Flames und Halftone.
-- Moleküle (`website/molecules`): FaqItem, StepCard, FeatureCard, ServiceCard und SpeechBubble.
+- Atome: PopHeading, PopButton, PopLead, BrandLogo, Marker, PreviewNote, Sticker, PopTextLink, ZigzagDivider, Burst, Flames und Halftone.
+- Moleküle: FaqItem, StepCard, FeatureCard, ServiceCard und SpeechBubble.
 
-Importmuster: `@kieksme/kieksme-astro/website/Heading`. Diese Website-Bausteine unterscheiden sich von den bewusst einfacheren generischen Komponenten unter `components/`.
+Neue Imports verwenden `@kieksme/kieksme-astro/components/PopHeading`. Bestehende Imports wie `@kieksme/kieksme-astro/website/Heading` zeigen als Alias auf dieselbe Datei.
 
 ## Erhaltene Verträge
 
@@ -13,15 +13,15 @@ Größen, Farben, Schatten, Rotationen, Slots, Linkziele und dekorative Variante
 
 Button und TextLink reichen zusätzlich native HTML-Attribute wie `id`, `hidden`, `disabled`, `aria-*` und `data-*` weiter, soweit sie zum Element passen. Ein Button kann über den benannten Slot `icon` ein Icon erhalten. Die Website rendert ihre bisherigen `astro-icon`-Icons in diesem Slot; das Paket setzt deshalb keine Icon-Integration voraus. Logo erlaubt optional `lightSrc` und `darkSrc`; die Website behält damit ihre bisherigen Asset-URLs, während andere Verbraucher die mitgelieferten Original-SVGs nutzen können.
 
-Note ist weiterhin eine Preview-Markierung und wird gemäß bestehender DEV-/`PUBLIC_SHOW_NOTES`-Regel ausgeblendet. Das ist kein öffentliches Status-/Fehlermeldungs-Element; dafür gibt es allgemeine Primitives.
+PreviewNote ist weiterhin eine Preview-Markierung und wird gemäß bestehender DEV-/`PUBLIC_SHOW_NOTES`-Regel ausgeblendet. Das ist kein öffentliches Status-/Fehlermeldungs-Element; dafür gibt es allgemeine Primitives.
 
 ## CSS und Assets
 
 Die ursprünglichen Utility-Regeln sind einmalig mit der Website-Konfiguration vorcompiliert und zusammen mit dem bisherigen Interaktions-CSS in den Astro-Komponenten enthalten. Ein Verbraucher braucht weder Tailwind 3 noch einen Scan von `node_modules`. Die vorcompilierten Regeln liegen in niedrigpriorisierten CSS-Layern; so behalten externe Website-Utilities wie responsive Sichtbarkeit oder Abstandsklassen ihre bisherigen Effekte. Die Dateien enthalten keine globalen Utility-Stylesheets.
 
-Die Website scannt die ausgelagerten Website-Dateien gezielt in ihrer bestehenden Tailwind-Konfiguration, damit ihre bisherige globale Preflight-/Utility-Kaskade unverändert bleibt. Das ist ein Kompatibilitätsschritt dieser bestehenden Anwendung, keine Buildvoraussetzung für andere Verbraucher. Interne `data-astro-cid-*`-Attribute werden bei Button/TextLink wie bisher nicht als native Nutzerattribute weitergereicht, damit vormals inaktive übergeordnete Scope-Selektoren nicht versehentlich Layoutregeln aktivieren.
+Wenn die Website die Paketdateien in ihrer Tailwind-Konfiguration scannt, muss der Glob beim Paketupdate auf `@kieksme/kieksme-astro/src/components/**/*.astro` zeigen. Das ist ein Kompatibilitätsschritt dieser bestehenden Anwendung, keine Buildvoraussetzung für andere Verbraucher. Interne `data-astro-cid-*`-Attribute werden bei Button/TextLink wie bisher nicht als native Nutzerattribute weitergereicht, damit vormals inaktive übergeordnete Scope-Selektoren nicht versehentlich Layoutregeln aktivieren.
 
-Original-SVGs wurden unverändert nach `src/website/assets/` kopiert; die Zuordnung ist dort in `SOURCES.md` dokumentiert. Gemeinsame Tokens und Markenfonts müssen vom konsumierenden Layout geladen werden. Logo unterstützt sowohl `.dark` als auch `[data-theme="dark"]`; die Website behält ihre vorhandene Theme-Steuerung.
+Original-SVGs wurden unverändert nach `src/assets/` kopiert; die Zuordnung ist dort in `SOURCES.md` dokumentiert. Gemeinsame Tokens und Markenfonts müssen vom konsumierenden Layout geladen werden. Logo unterstützt sowohl `.dark` als auch `[data-theme="dark"]`; die Website behält ihre vorhandene Theme-Steuerung.
 
 ## Noch nicht extrahiert
 

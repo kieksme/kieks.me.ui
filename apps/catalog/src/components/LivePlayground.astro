@@ -4,7 +4,7 @@ import '@fontsource/source-sans-3/400.css';
 import Card from '@kieksme/kieksme-astro/components/Card';
 import Button from '@kieksme/kieksme-astro/components/Button';
 import Icon from '@kieksme/kieksme-astro/components/Icon';
-import WebsiteHeading from '@kieksme/kieksme-astro/website/Heading';
+import PopHeading from '@kieksme/kieksme-astro/components/PopHeading';
 interface Props {kind?:'Card'|'Button'|'Heading'}
 const {kind='Card'}=Astro.props;
 const cardVariants=['surface','muted','brand'] as const;
@@ -57,7 +57,7 @@ const shadows={fuchsia:'var(--pop-fuchsia)',aqua:'var(--pop-aqua)',none:'transpa
  <div hidden aria-hidden="true">
   {kind==='Card'&&cardVariants.flatMap(variant=>paddings.flatMap(padding=>cardShadows.map(shadow=><template data-playground-template={`${variant}|${padding}|${shadow}`}><Card variant={variant} padding={padding} shadow={shadow} title="Gemeinsam mehr erreichen." text="Wiederverwendbare Bausteine für Website und Kursportal."/></template>)))}
   {kind==='Button'&&buttonVariants.flatMap(variant=>sizes.flatMap(size=>buttonShadows.flatMap(shadow=>[false,true].flatMap(disabled=>[false,true].map(icon=><template data-playground-template={`${variant}|${size}|${shadow}|${disabled}|${icon}`}><Button variant={variant} size={size} shadow={shadow} disabled={disabled}><span data-playground-button-label>Weiter zum Kurs</span>{icon&&<Icon name="arrow-right" style="margin-left:.5em"/>}</Button></template>)))))}
-  {kind==='Heading'&&levels.flatMap(level=>headingSizes.flatMap(size=>headingShadows.map(shadow=><template data-playground-template={`${level}|${size}|${shadow}`}><WebsiteHeading level={level} size={size} shadowColor={shadows[shadow]} shadowSize={shadow==='none'?'0 0 0':undefined} class="playground-heading-text">Gemeinsam lernen.</WebsiteHeading></template>)))}
+  {kind==='Heading'&&levels.flatMap(level=>headingSizes.flatMap(size=>headingShadows.map(shadow=><template data-playground-template={`${level}|${size}|${shadow}`}><PopHeading level={level} size={size} shadowColor={shadows[shadow]} shadowSize={shadow==='none'?'0 0 0':undefined} class="playground-heading-text">Gemeinsam lernen.</PopHeading></template>)))}
  </div>
  <noscript><p>Für die Live-Einstellungen ist JavaScript erforderlich. Die übrigen Komponentenbeispiele im Katalog sind auch ohne Live Controls verfügbar.</p></noscript>
 </section>
@@ -85,7 +85,7 @@ const shadows={fuchsia:'var(--pop-fuchsia)',aqua:'var(--pop-aqua)',none:'transpa
     }else{
      key=[get('level'),get('size'),get('shadow')].join('|');
      const color=get('shadow')==='none'?'transparent':get('shadow')==='aqua'?'var(--pop-aqua)':'var(--pop-fuchsia)';
-     example=`import Heading from '@kieksme/kieksme-astro/website/Heading';\n\n<Heading level={${get('level')}} size=${quote(get('size'))} shadowColor=${quote(color)}${get('shadow')==='none'?' shadowSize="0 0 0"':''}>\n  {${quote(get('text'))}}\n</Heading>`;
+     example=`import PopHeading from '@kieksme/kieksme-astro/components/PopHeading';\n\n<PopHeading level={${get('level')}} size=${quote(get('size'))} shadowColor=${quote(color)}${get('shadow')==='none'?' shadowSize="0 0 0"':''}>\n  {${quote(get('text'))}}\n</PopHeading>`;
     }
     const template=templates.get(key);if(!template)return;
     canvas.replaceChildren(template.content.cloneNode(true));

@@ -64,16 +64,23 @@ try {
     }
   }
   console.log('PASS logo, heading, card and note in both themes');
-  const websiteMolecules = new Set(['faq-item', 'faq-item-dunkel', 'step-card', 'feature-card', 'service-card', 'speech-bubble']);
-  for (const kind of ['heading','heading-dunkel','button','button-dunkel','lead','logo','logo-dunkel','marker','sticker','text-link','zigzag-divider','burst','flames','halftone','faq-item','faq-item-dunkel','step-card','feature-card','service-card','speech-bubble']) {
-    const response = await page.goto(`${base}/stories/src/stories/website/${websiteMolecules.has(kind) ? 'molecules' : 'atoms'}/${kind}/`);
-    assert.equal(response.status(), 200, `Website gallery ${kind}`);
-    assert.equal(await page.locator('.website-example').count(), 1);
-    const imageStates = await page.locator('.website-stage img').evaluateAll(async images => Promise.all(images.map(async image => { image.loading = 'eager'; try { await image.decode(); return image.naturalWidth > 0; } catch { return false; } })));
-    assert.ok(imageStates.every(Boolean), `Bundled website assets for ${kind}`);
-    if (kind.startsWith('logo')) assert.ok(imageStates.length > 0);
+  const brandExamples = [
+    ['pop-heading', 'hell', 'dunkel'], ['pop-button', 'hell', 'dunkel'], ['pop-lead'],
+    ['brand-logo', 'hell', 'dunkel'], ['marker'], ['sticker'], ['pop-text-link'], ['zigzag-divider'],
+    ['burst'], ['flames'], ['halftone'], ['faq-item', 'hell', 'dunkel'],
+    ['step-card'], ['feature-card'], ['service-card'], ['speech-bubble'],
+  ];
+  for (const [kind, ...variants] of brandExamples) {
+    for (const variant of variants.length ? variants : [kind]) {
+      const response = await page.goto(story(kind, variant));
+      assert.equal(response.status(), 200, `${kind}/${variant}`);
+      assert.equal(await page.locator('.brand-example').count(), 1);
+      const imageStates = await page.locator('.brand-stage img').evaluateAll(async images => Promise.all(images.map(async image => { image.loading = 'eager'; try { await image.decode(); return image.naturalWidth > 0; } catch { return false; } })));
+      assert.ok(imageStates.every(Boolean), `Bundled assets for ${kind}`);
+      if (kind === 'brand-logo') assert.ok(imageStates.length > 0);
+    }
   }
-  console.log('PASS all twenty website gallery variants and bundled assets');
+  console.log('PASS brand component variants and bundled assets');
 
   await mkdir(output, { recursive: true });
   for (const [theme, width] of [['hell', 1200], ['dunkel', 1200], ['hell', 375], ['dunkel', 375]]) {

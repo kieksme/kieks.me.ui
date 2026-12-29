@@ -34,7 +34,7 @@ Shared primitives use ordinary CSS and website design tokens, without Tailwind o
 
 ## Website-compatible components
 
-`@kieksme/kieksme-astro/website/<Name>` preserves the original website contracts for Heading, Button, Lead, TextLink, Note, Logo, Marker, Sticker, Burst, Flames, Halftone, ZigzagDivider, FaqItem, FeatureCard, ServiceCard, SpeechBubble and StepCard. These compatibility contracts retain the website's visual variants while consumers can move incrementally. Button's icon is a named slot; project-specific icon lookup stays in the consumer wrapper.
+All components use the `@kieksme/kieksme-astro/components/<Name>` namespace. The original website contracts are available as PopHeading, PopButton, PopLead, PopTextLink, PreviewNote, BrandLogo, Marker, Sticker, Burst, Flames, Halftone, ZigzagDivider, FaqItem, FeatureCard, ServiceCard, SpeechBubble and StepCard. Existing `/website/<Name>` imports resolve through compatibility aliases. PopButton accepts its icon through the named slot. Project-specific icon lookup belongs in the consumer wrapper.
 
 The package carries precompiled utility fallbacks in low-priority CSS layers. A Tailwind consumer can scan the packaged website source to preserve its original utility cascade. Tailwind 4 consumers declare `kieksme-website-reset, kieksme-website-utilities` before their own theme/base/components/utilities layers. The package itself does not require Tailwind at runtime.
 

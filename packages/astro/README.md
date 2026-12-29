@@ -20,9 +20,9 @@ The declared Astro peer range is a compatibility target, not evidence that every
 
 General components also include Lead, TextLink, FormField, TextInput, Textarea, Select, Checkbox, RadioGroup, StatusMessage, Progress, Accordion, EmptyState, PrevNextNavigation, MetadataList, ThemeToggle, Dialog, CopyButton, Icon, BusyDots and SuccessMark. Button and Card expose typed variants, sizes/spacing, shadows and native attributes. Content is explicit; example text lives in the catalog rather than production defaults.
 
-Website-compatible components are available from `@kieksme/kieksme-astro/website/<Name>` and preserve the existing Heading, Button, Lead, TextLink, Note, Logo, Marker, Sticker, Burst, Flames, Halftone, ZigzagDivider, FaqItem, FeatureCard, ServiceCard, SpeechBubble and StepCard contracts. Website Note is a development/editorial marker, not a public status message.
+The original website components share the `components/<Name>` import namespace, including PopHeading, PopButton, PopLead, PopTextLink, PreviewNote and BrandLogo. Existing `website/<Name>` imports are compatibility aliases. PreviewNote renders in development and preview environments configured with `PUBLIC_SHOW_NOTES=true`.
 
-The sources are grouped by atomic design level (`atoms`, `molecules`, `organisms`). Import paths do not contain the level, so regrouping a component never changes them; see `docs/atomic-design.md` in the repository.
+The sources are grouped by atomic design level (`atoms`, `molecules`, `organisms`) with shared folders for related components such as buttons, headings and cards. Import paths do not contain the level, so regrouping a component never changes them; see `docs/atomic-design.md` in the repository.
 
 See the repository's `docs/primitive-api.md` and `docs/website-extraction.md` for props, slots, CSS layer integration, asset provenance and migration constraints. Examples in the Astrobook catalog cover light/dark, errors, disabled/hidden states, and Card/Button variants. Authentication, data loading and quiz decisions remain consumer responsibilities.
 
