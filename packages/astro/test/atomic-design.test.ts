@@ -11,19 +11,6 @@ const components = 'src/components';
 const levelOf = (file: string): number => levels.indexOf(relative(components, file).split('/')[0]);
 const files = globSync('src/**/*.astro', { cwd: root });
 const names = files.map((file) => basename(file, '.astro'));
-/** Import paths from before the naming convention. They stay available so consumers can migrate in their own time. */
-const deprecatedNames: Record<string, string> = {
-  BrandLogo: 'LogoBrand',
-  CopyButton: 'ButtonCopy',
-  FeatureCard: 'CardFeature',
-  PopButton: 'ButtonPop',
-  PopHeading: 'HeadingPop',
-  PopLead: 'LeadPop',
-  PopTextLink: 'TextLinkPop',
-  PreviewNote: 'NotePreview',
-  ServiceCard: 'CardService',
-  StepCard: 'CardStep',
-};
 /** Reports names such as `PopButton`, where the variant precedes an existing component. */
 const variantFirst = (candidates: string[]): string[] =>
   candidates.filter((name) => {
@@ -65,15 +52,11 @@ test('form elements are grouped in the forms family', () => {
 
 test('public import paths are complete and independent of the level', () => {
   const manifest: { exports: Record<string, string> } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  const actual = Object.entries(manifest.exports).filter(([path]) => path.startsWith('./components/'));
+  const actual = Object.entries(manifest.exports).filter(([path]) => !path.endsWith('.css'));
   // Files starting with an underscore are internal.
   const expected = files
     .filter((file) => !basename(file).startsWith('_'))
     .map((file) => [`./components/${basename(file, '.astro')}`, `./${file}`]);
-  for (const [oldName, name] of Object.entries(deprecatedNames)) {
-    const file = files.find((candidate) => basename(candidate, '.astro') === name);
-    expected.push([`./components/${oldName}`, `./${file}`]);
-  }
   assert.deepEqual(actual.sort(), expected.sort());
 });
 

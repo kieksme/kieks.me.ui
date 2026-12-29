@@ -5,7 +5,7 @@ Die Website bleibt die gestalterische Referenz. Die übernommenen Bausteine lieg
 - Atome: HeadingPop, ButtonPop, LeadPop, LogoBrand, Marker, NotePreview, Sticker, TextLinkPop, ZigzagDivider, Burst, Flames und Halftone.
 - Moleküle: FaqItem, CardStep, CardFeature, CardService und SpeechBubble.
 
-Neue Imports verwenden `@kieksme/kieksme-astro/components/HeadingPop`. Bestehende Imports wie `@kieksme/kieksme-astro/website/Heading` zeigen als Alias auf dieselbe Datei.
+Imports verwenden `@kieksme/kieksme-astro/components/HeadingPop`. Die früheren Pfade unter `website/` sind entfallen, die Zuordnung steht in `docs/atomic-design.md`.
 
 ## Erhaltene Verträge
 

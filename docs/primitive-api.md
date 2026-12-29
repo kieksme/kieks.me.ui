@@ -8,7 +8,7 @@ Import components from `@kieksme/kieksme-astro/components/<Name>`. Consumers loa
 | Card | Native attributes and `as='article'|'section'|'div'`; `variant='surface'|'muted'|'brand'`, `padding='none'|'s'|'m'|'l'`, `shadow='none'|'ink'|'aqua'`; optional `title`, `text`, `eyebrow`, `titleHref`, `headingLevel=2|3`. Default, header, media and footer slots. No demo defaults; links stay explicit to avoid nested interactive cards. |
 | Heading | Native heading attributes, `level=1..6`, `accent=false`; default slot or `text`, with no demo defaults. |
 | Note | Native aside attributes, optional `title`/`text`, default slot; no demo defaults. |
-| Logo | Numeric `size` for the shared light/dark brand mark. The website-compatible Logo additionally supports original layout, size, animation and variant props under the website export. |
+| Logo | Numeric `size` for the shared light/dark brand mark. LogoBrand additionally supports the original website layout, size, animation and variant props. |
 | Lead | `size='l'|'m'`, `tone='primary'|'secondary'|'onColor'`, optional `class`; default slot |
 | TextLink | native anchor attributes including required `href`, `arrow=true`, optional `class`; default slot |
 | FormField | required `id` (the control ID), required `label`; optional `hint`, `error`, `required`, `class`; default slot contains control. Pass `aria-describedby` with `${id}-hint`/`${id}-error` on the control and `aria-invalid` when error exists. IDs must be unique per page. |
@@ -49,7 +49,7 @@ Shared primitives use ordinary CSS and website design tokens, without Tailwind o
 
 ## Website-compatible components
 
-All components use the `@kieksme/kieksme-astro/components/<Name>` namespace. The original website contracts are available as HeadingPop, ButtonPop, LeadPop, TextLinkPop, NotePreview, LogoBrand, Marker, Sticker, Burst, Flames, Halftone, ZigzagDivider, FaqItem, CardFeature, CardService, SpeechBubble and CardStep. Existing `/website/<Name>` imports resolve through compatibility aliases. ButtonPop accepts its icon through the named slot. Project-specific icon lookup belongs in the consumer wrapper.
+All components use the `@kieksme/kieksme-astro/components/<Name>` namespace. The original website contracts are available as HeadingPop, ButtonPop, LeadPop, TextLinkPop, NotePreview, LogoBrand, Marker, Sticker, Burst, Flames, Halftone, ZigzagDivider, FaqItem, CardFeature, CardService, SpeechBubble and CardStep. The former `/website/<Name>` paths were removed, see `docs/atomic-design.md`. ButtonPop accepts its icon through the named slot. Project-specific icon lookup belongs in the consumer wrapper.
 
 The package carries precompiled utility fallbacks in low-priority CSS layers. A Tailwind consumer can scan the packaged website source to preserve its original utility cascade. Tailwind 4 consumers declare `kieksme-website-reset, kieksme-website-utilities` before their own theme/base/components/utilities layers. The package itself does not require Tailwind at runtime.
 

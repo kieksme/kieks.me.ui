@@ -17,9 +17,9 @@ Der Name beginnt mit der Komponente, die Variante steht dahinter: `Button`, `But
 
 Eigenständige Komponenten behalten ihren Namen, auch wenn er aus mehreren Wörtern besteht. `TextInput` ist keine Variante, weil es keine Komponente `Input` gibt.
 
-Die früheren Importpfade zeigen weiter auf dieselben Dateien, sind aber veraltet:
+Jede Komponente hat genau einen Importpfad, Aliase gibt es nicht. Mit der Umstellung sind diese Namen entfallen:
 
-| Veraltet | Neu |
+| Entfallen | Neu |
 | --- | --- |
 | BrandLogo | LogoBrand |
 | CopyButton | ButtonCopy |
@@ -32,7 +32,20 @@ Die früheren Importpfade zeigen weiter auf dieselben Dateien, sind aber veralte
 | ServiceCard | CardService |
 | StepCard | CardStep |
 
-Die `website/<Name>`-Pfade bleiben unverändert.
+Auch die Pfade unter `website/` sind entfallen. Der Name dort war nicht immer der Name der Datei:
+
+| Entfallen | Neu |
+| --- | --- |
+| `website/Button` | `components/ButtonPop` |
+| `website/Heading` | `components/HeadingPop` |
+| `website/Lead` | `components/LeadPop` |
+| `website/Logo` | `components/LogoBrand` |
+| `website/Note` | `components/NotePreview` |
+| `website/TextLink` | `components/TextLinkPop` |
+| `website/FeatureCard`, `website/ServiceCard`, `website/StepCard` | `components/CardFeature`, `components/CardService`, `components/CardStep` |
+| Alle übrigen, etwa `website/Burst` | Gleicher Name unter `components/`, etwa `components/Burst` |
+
+Achtung: `components/Button`, `Heading`, `Lead`, `Logo`, `Note` und `TextLink` gibt es ebenfalls. Das sind andere Komponenten mit anderen Props.
 
 ## Grenzfälle
 
