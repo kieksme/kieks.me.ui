@@ -33,10 +33,18 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   assert.equal((await page.goto(base + '/')).status(), 200);
   await page.getByRole('heading', { name: 'kieks.me UI', exact: true }).waitFor();
+  const faviconHref = `${prefix}/favicon.svg`;
+  assert.equal(await page.locator('head link[rel="icon"]').getAttribute('href'), faviconHref);
+  const favicon = await page.request.get(new URL(faviconHref, base).href);
+  assert.equal(favicon.status(), 200);
+  assert.match(favicon.headers()['content-type'], /^image\/svg\+xml/);
+  assert.match(await favicon.text(), /^<svg\b/);
   const storyLink = page.locator(`a[href="${prefix}/dashboard/${storyPath('button')}/hell"]`).first();
   await storyLink.click();
   await page.waitForURL(`**/dashboard/${storyPath('button')}/hell`);
-  console.log('PASS catalog home and story navigation');
+  await page.reload();
+  assert.equal(await page.locator('head link[rel="icon"]').getAttribute('href'), faviconHref);
+  console.log('PASS catalog home, favicon and story navigation');
   const story = (kind, variant) => `${base}/stories/${storyPath(kind)}/${variant}/`;
   for (const theme of ['hell', 'dunkel']) {
     assert.equal((await page.goto(story('button', theme))).status(), 200);
