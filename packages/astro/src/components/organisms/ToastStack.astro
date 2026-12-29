@@ -23,7 +23,10 @@ const { label = 'Benachrichtigungen', closeLabel = 'Schließen', duration = 6000
     display: grid; align-items: end; width: min(22rem, calc(100vw - 2rem)); }
   .ui-toast { grid-area: 1 / 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .5rem .5rem .5rem 1.4rem;
     border: 3px solid var(--ink); background: var(--surface); color: var(--text-primary); box-shadow: inset 7px 0 0 var(--accent, var(--pop-aqua)), 4px 4px 0 var(--ink);
-    transform: translateY(calc(var(--index) * -.7rem)) scale(calc(1 - var(--index) * .05)); transform-origin: 50% 0; }
+    transform: translateY(calc(var(--index) * -.7rem)) scale(calc(1 - var(--index) * .05)) rotate(var(--tilt, 0deg)); transform-origin: 50% 0; }
+  /* Waiting messages lie askew like a pile of stickers; the front one and the spread stack are straight to read. */
+  .ui-toast[data-tilt=left] { --tilt: -2.5deg; }
+  .ui-toast[data-tilt=right] { --tilt: 2deg; }
   .ui-toasts:is(:hover, :focus-within) .ui-toast { transform: translateY(calc(var(--lift) * -1px)); }
   /* Bridges the gap between spread messages, so the stack stays open while the pointer crosses it. */
   .ui-toast::after { content: ''; position: absolute; inset: 100% 0 auto; height: 1rem; }
@@ -37,7 +40,7 @@ const { label = 'Benachrichtigungen', closeLabel = 'Schließen', duration = 6000
     .ui-toast { transition: transform .35s cubic-bezier(.2, 1.1, .4, 1), opacity .2s, visibility .2s; animation: ui-toast-in .35s cubic-bezier(.2, 1.1, .4, 1); }
   }
   @media print { .ui-toasts { display: none; } }
-  @keyframes ui-toast-in { from { opacity: 0; transform: translateY(120%); } }
+  @keyframes ui-toast-in { from { opacity: 0; transform: translateY(120%) rotate(-9deg); } }
 </style>
 <script>
   import { initialise, prefersReducedMotion } from '../../scripts/motion';
@@ -69,6 +72,7 @@ const { label = 'Benachrichtigungen', closeLabel = 'Schließen', duration = 6000
         element.style.setProperty('--lift', String(lift));
         element.style.zIndex = String(toasts.length - index);
         element.toggleAttribute('data-waiting', waiting);
+        element.dataset.tilt = index === 0 ? 'none' : index % 2 ? 'left' : 'right';
         lift += element.offsetHeight + gap;
         // Time only runs while a message can be seen and nobody is reading.
         if (waiting || reading) pause(toast);
@@ -92,7 +96,7 @@ const { label = 'Benachrichtigungen', closeLabel = 'Schließen', duration = 6000
       element.inert = true;
       update();
       if (!prefersReducedMotion()) {
-        await element.animate({ translate: ['0', '110%'], opacity: [1, 0] }, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished;
+        await element.animate({ translate: ['0', '110%'], rotate: ['0deg', '10deg'], opacity: [1, 0] }, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished;
       }
       element.remove();
       update();

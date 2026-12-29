@@ -30,7 +30,7 @@ const { label, previousLabel = 'Zurück', nextLabel = 'Weiter', positionLabel = 
   .ui-depth[data-ready] .ui-depth-track { display: grid; justify-items: center; overflow: visible; overflow-x: clip; perspective: 60rem; touch-action: pan-y; cursor: grab; }
   .ui-depth[data-dragging] .ui-depth-track { cursor: grabbing; user-select: none; }
   .ui-depth[data-ready] .ui-depth-track > :global(*) { grid-area: 1 / 1; opacity: calc(2 - var(--distance));
-    transform: translateX(calc(var(--offset) * 48%)) translateZ(calc(var(--distance) * -14rem)) rotateY(calc(var(--offset) * -22deg)); }
+    transform: translateX(calc(var(--offset) * 48%)) translateZ(calc(var(--distance) * -14rem)) rotateY(calc(var(--offset) * -22deg)) rotate(calc(var(--offset) * 4deg)); }
   .ui-depth-controls:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 1rem; }
   .ui-depth-controls button { box-sizing: border-box; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 3px solid var(--ink);
     background: var(--surface); color: var(--text-primary); cursor: pointer; }

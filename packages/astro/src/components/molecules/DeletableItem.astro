@@ -50,7 +50,7 @@ const { id, deleteLabel, as: Element = 'div', class: className, ...attributes } 
     moveFocus(item);
     item.inert = true;
     if (!prefersReducedMotion()) {
-      await item.animate({ translate: ['0', '2rem'], opacity: [1, 0] }, { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished;
+      await item.animate({ translate: ['0', '2rem 1rem'], rotate: ['0deg', '4deg'], opacity: [1, 0] }, { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished;
       const { height, paddingBlock, borderBlockWidth, marginBlockEnd } = getComputedStyle(item);
       const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0;
       item.style.overflow = 'hidden';

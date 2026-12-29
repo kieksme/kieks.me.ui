@@ -17,7 +17,8 @@ const { text, duration = 900, replayOnHover = false, class: className, ...attrib
   data-replay={replayOnHover ? 'hover' : undefined}>{text}</span>
 <style is:global>
   .ui-text-decode-char { position: relative; color: transparent; text-shadow: none; }
-  .ui-text-decode-char::after { content: attr(data-glyph); position: absolute; left: 50%; top: 0; line-height: normal; transform: translateX(-50%); color: var(--text-link); }
+  .ui-text-decode-char::after { content: attr(data-glyph); position: absolute; left: 50%; top: 0; line-height: normal; transform: translateX(-50%) rotate(-10deg) skewX(-8deg); color: var(--text-link); }
+  .ui-text-decode-char:nth-child(even)::after { transform: translateX(-50%) rotate(8deg); }
 </style>
 <script>
   import { initialise, onceVisible, prefersReducedMotion } from '../../scripts/motion';

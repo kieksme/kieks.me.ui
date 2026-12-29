@@ -12,12 +12,12 @@ const describedBy=[attributes['aria-describedby'],hint&&`${id}-hint`,error&&`${i
   .ui-check-draw { position: relative; display: block; flex-shrink: 0; width: 1.5rem; height: 1.5rem; color: var(--pop-navy); }
   .ui-check-draw input { appearance: none; box-sizing: border-box; display: block; width: 100%; height: 100%; margin: 0;
     border: 3px solid var(--text-primary); background: var(--surface); cursor: inherit; }
-  .ui-check-draw input:checked { background: var(--pop-aqua); }
+  .ui-check-draw input:checked { background: var(--pop-aqua); rotate: -6deg; }
   .ui-check-draw svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 5px; box-sizing: border-box; pointer-events: none; }
   .ui-check-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
   .ui-check-draw input:checked + svg path { stroke-dashoffset: 0; opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .ui-check-draw input { transition: background-color .15s; }
+    .ui-check-draw input { transition: background-color .15s, rotate .2s; }
     /* Opacity hides the dot that some browsers paint for an empty dash. */
     .ui-check-draw path { transition: stroke-dashoffset .15s ease-in, opacity 0s .15s; }
     .ui-check-draw input:checked { animation: ui-check-pop .3s cubic-bezier(.3, 1.6, .6, 1); }

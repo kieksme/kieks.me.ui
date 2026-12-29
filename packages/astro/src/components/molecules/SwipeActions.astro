@@ -29,7 +29,11 @@ const { actionsLabel, class: className, ...attributes } = Astro.props;
   .ui-swipe-toggle { box-sizing: border-box; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
   .ui-swipe-toggle:not([hidden]) { display: grid; place-items: center; }
   .ui-swipe-toggle:focus-visible { outline: 3px solid var(--text-link); outline-offset: -3px; }
-  .ui-swipe-actions { display: flex; flex: none; align-items: center; gap: .75rem; padding: .75rem 1rem; border-left: 3px solid var(--ink); scroll-snap-align: end; }
+  .ui-swipe-actions { display: flex; flex: none; align-items: center; gap: .75rem; padding: .75rem 1rem .75rem 2.25rem; scroll-snap-align: end;
+    position: relative; isolation: isolate; overflow: clip; background: var(--surface); }
+  /* Slanted edge between the row and its actions. */
+  .ui-swipe-actions::before { content: ''; position: absolute; inset: -3px -2rem -3px 1rem; z-index: -1; border-left: 3px solid var(--ink);
+    background: var(--page-bg); transform: skewX(-12deg); }
   .ui-swipe[data-dragging] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
   @media (prefers-reduced-motion: no-preference) {
     /* The actions grow with the swipe; without script they simply have their full size. */
