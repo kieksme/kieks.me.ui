@@ -2,8 +2,8 @@
 
 Die Website bleibt die gestalterische Referenz. Die folgenden bestehenden Bausteine sind mit ihren bisherigen Props und Varianten in `packages/astro/src/website/` übernommen:
 
-- Atome: Heading, Button, Lead, Logo, Marker, Note, Sticker, TextLink, ZigzagDivider, Burst, Flames und Halftone.
-- Zusammengesetzte Komponenten: FaqItem, StepCard, FeatureCard, ServiceCard und SpeechBubble.
+- Atome (`website/atoms`): Heading, Button, Lead, Logo, Marker, Note, Sticker, TextLink, ZigzagDivider, Burst, Flames und Halftone.
+- Moleküle (`website/molecules`): FaqItem, StepCard, FeatureCard, ServiceCard und SpeechBubble.
 
 Importmuster: `@kieksme/kieksme-astro/website/Heading`. Diese Website-Bausteine unterscheiden sich von den bewusst einfacheren generischen Komponenten unter `components/`.
 
