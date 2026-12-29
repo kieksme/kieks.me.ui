@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/kieksme/kieks.me.ui/compare/0.6.0...0.6.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** dispatch the npm release without the gh CLI ([#26](https://github.com/kieksme/kieks.me.ui/issues/26)) ([a8df294](https://github.com/kieksme/kieks.me.ui/commit/a8df294a1009ecfb9d2b8200ecb97560cd298c4d))
+
 ## [0.6.0](https://github.com/kieksme/kieks.me.ui/compare/0.5.4...0.6.0) (2026-12-29)
 
 
