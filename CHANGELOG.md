@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/kieksme/kieks.me.ui/compare/0.5.4...0.6.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **astro:** the former names and the website/ import paths are gone. Use components/ButtonPop, HeadingPop, LeadPop, TextLinkPop, LogoBrand, NotePreview, CardFeature, CardService, CardStep and ButtonCopy instead. Plain Button, Heading, Lead, Logo, Note and TextLink are different components. See docs/atomic-design.md for the full table.
+
+### Features
+
+* **astro:** group form elements, name variants after their component, drop aliases ([#24](https://github.com/kieksme/kieks.me.ui/issues/24)) ([c7b963b](https://github.com/kieksme/kieks.me.ui/commit/c7b963b0cc3ec3bb11a16b7aba9c46bb929a7cd2))
+
 ## [0.5.4](https://github.com/kieksme/kieks.me.ui/compare/0.5.3...0.5.4) (2026-12-29)
 
 
