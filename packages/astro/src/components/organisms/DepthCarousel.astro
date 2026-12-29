@@ -1,0 +1,133 @@
+---
+/**
+ * Carousel with depth: the current slide is in front, its neighbours stand tilted behind it. Every direct child of the
+ * default slot is one slide. Works with swipe, mouse, buttons and arrow keys; without script the slides scroll sideways.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../atoms/Icon.astro';
+export type Props = Omit<HTMLAttributes<'div'>, 'aria-label'> & {
+  label: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  /** Position text; `{position}` and `{count}` are filled in. */
+  positionLabel?: string;
+};
+const { label, previousLabel = 'Zurück', nextLabel = 'Weiter', positionLabel = '{position} von {count}', class: className, ...attributes } = Astro.props;
+---
+<div {...attributes} class:list={['ui-depth', className]} role="group" aria-roledescription="Karussell" aria-label={label}
+  data-ui-depth data-position-label={positionLabel}>
+  <div class="ui-depth-track"><slot /></div>
+  <div class="ui-depth-controls" hidden>
+    <button type="button" data-step="-1" aria-label={previousLabel}><Icon name="arrow-left" /></button>
+    <span role="status"></span>
+    <button type="button" data-step="1" aria-label={nextLabel}><Icon name="arrow-right" /></button>
+  </div>
+</div>
+<style>
+  .ui-depth { min-width: 0; color: var(--text-primary); }
+  .ui-depth-track { display: flex; gap: 1rem; padding: 1rem 0 1.5rem; overflow-x: auto; }
+  .ui-depth-track > :global(*) { box-sizing: border-box; flex: none; width: min(20rem, 72%); margin: 0; }
+  .ui-depth[data-ready] .ui-depth-track { display: grid; justify-items: center; overflow: visible; overflow-x: clip; perspective: 60rem; touch-action: pan-y; cursor: grab; }
+  .ui-depth[data-dragging] .ui-depth-track { cursor: grabbing; user-select: none; }
+  .ui-depth[data-ready] .ui-depth-track > :global(*) { grid-area: 1 / 1; opacity: calc(2 - var(--distance));
+    transform: translateX(calc(var(--offset) * 48%)) translateZ(calc(var(--distance) * -14rem)) rotateY(calc(var(--offset) * -22deg)) rotate(calc(var(--offset) * 4deg)); }
+  .ui-depth-controls:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+  .ui-depth-controls button { box-sizing: border-box; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 3px solid var(--ink);
+    background: var(--surface); color: var(--text-primary); cursor: pointer; }
+  .ui-depth-controls button:hover { background: var(--pop-aqua); color: var(--pop-navy); }
+  .ui-depth-controls button:focus-visible { outline: 3px solid var(--text-link); outline-offset: 4px; }
+  .ui-depth-controls span { min-width: 5rem; text-align: center; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-depth[data-ready]:not([data-dragging]) .ui-depth-track > :global(*) { transition: transform .5s cubic-bezier(.2, 1, .3, 1), opacity .5s; }
+  }
+</style>
+<script>
+  import { initialise } from '../../scripts/motion';
+
+  initialise('[data-ui-depth]', (root) => {
+    const track = root.querySelector<HTMLElement>('.ui-depth-track')!;
+    const controls = root.querySelector<HTMLElement>('.ui-depth-controls')!;
+    const status = controls.querySelector<HTMLElement>('[role=status]')!;
+    const slides = [...track.children].filter((child): child is HTMLElement => child instanceof HTMLElement && !child.matches('script, style, template'));
+    const count = slides.length;
+    if (!count) return;
+    let current = 0;
+
+    /** `shift` is the distance dragged, measured in slides. */
+    const render = (shift = 0) => slides.forEach((slide, index) => {
+      const raw = index - current + shift;
+      // The shorter way around, so the last slide stands to the left of the first one.
+      const offset = raw - count * Math.round(raw / count);
+      slide.style.setProperty('--offset', offset.toFixed(3));
+      slide.style.setProperty('--distance', Math.abs(offset).toFixed(3));
+      slide.style.zIndex = String(count - Math.round(Math.abs(offset)));
+      slide.inert = index !== current;
+    });
+    const go = (step: number) => {
+      current = (current + step + count) % count;
+      render();
+      status.textContent = root.dataset.positionLabel!.replace('{position}', String(current + 1)).replace('{count}', String(count));
+    };
+
+    slides.forEach((slide, index) => {
+      if (!slide.hasAttribute('role')) slide.setAttribute('role', 'group');
+      if (!slide.hasAttribute('aria-label') && !slide.hasAttribute('aria-labelledby')) slide.setAttribute('aria-label', `${index + 1} / ${count}`);
+    });
+    go(0);
+    if (count === 1) return;
+    controls.hidden = false;
+
+    controls.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-step]') : null;
+      if (button) go(Number(button.dataset.step));
+    });
+    root.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]')) return;
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      // The slide with the focus moves to the back and becomes inert.
+      if (track.contains(document.activeElement)) controls.querySelector<HTMLElement>(`[data-step="${step}"]`)!.focus();
+      go(step);
+    });
+
+    let suppressClick = false;
+    track.addEventListener('dragstart', (event) => event.preventDefault());
+    track.addEventListener('click', (event) => {
+      if (suppressClick) { event.preventDefault(); event.stopPropagation(); return; }
+      if (event.target instanceof Node && slides[current].contains(event.target)) return;
+      // Slides at the back are inert, so the click lands on the track: its side decides.
+      const { left, width } = track.getBoundingClientRect();
+      go(event.clientX < left + width / 2 ? -1 : 1);
+    }, { capture: true });
+    track.addEventListener('pointerdown', (event) => {
+      suppressClick = false;
+      if (event.button !== 0 || !event.isPrimary) return;
+      const startX = event.clientX;
+      const width = slides[current].offsetWidth;
+      let shift = 0;
+      const controller = new AbortController();
+      const { signal } = controller;
+      const finish = (keep: boolean) => {
+        controller.abort();
+        if (!('dragging' in root.dataset)) return;
+        delete root.dataset.dragging;
+        go(keep && Math.abs(shift) > 0.2 ? -Math.sign(shift) : 0);
+      };
+      track.addEventListener('pointermove', ({ clientX }) => {
+        const distance = clientX - startX;
+        if (!('dragging' in root.dataset)) {
+          if (Math.abs(distance) < 6) return;
+          root.dataset.dragging = '';
+          suppressClick = true;
+          track.setPointerCapture(event.pointerId);
+        }
+        shift = Math.max(-1, Math.min(1, distance / width));
+        render(shift);
+      }, { signal });
+      track.addEventListener('pointerup', () => finish(true), { signal });
+      track.addEventListener('pointercancel', () => finish(false), { signal });
+    });
+  });
+</script>

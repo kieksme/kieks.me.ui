@@ -1,0 +1,78 @@
+---
+/**
+ * Number whose digits roll into place like a mileage counter, first when it scrolls into view and then on every change.
+ * Set the `data-value` attribute of the element to roll to a new number.
+ */
+import type { HTMLAttributes } from 'astro/types';
+export type Props = HTMLAttributes<'span'> & {
+  value: number;
+  locale?: string;
+  /** Number format, for example `{ style: 'percent' }`. */
+  format?: Intl.NumberFormatOptions;
+};
+const { value, locale = 'de-DE', format = {}, class: className, ...attributes } = Astro.props;
+const text = new Intl.NumberFormat(locale, format).format(value);
+---
+<span {...attributes} class:list={['ui-odometer', className]} data-ui-odometer data-value={value} data-locale={locale}
+  data-format={JSON.stringify(format)}><span class="ui-visually-hidden">{text}</span><span class="ui-odometer-digits" aria-hidden="true">{
+  [...text].map((character) => /\d/.test(character)
+    ? <span class="ui-odometer-digit" style={`--digit: ${character}`} /> : <span>{character}</span>)
+}</span></span>
+<style is:global>
+  :where(.ui-odometer:not([hidden])) { display: inline-block; }
+  .ui-odometer { position: relative; font-variant-numeric: tabular-nums; white-space: pre; }
+  .ui-odometer-digits { display: inline-flex; line-height: 1.2; user-select: none; }
+  .ui-odometer-digit { display: block; height: 1.2em; min-width: 1ch; text-align: center; overflow: clip; }
+  .ui-odometer-digit::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; display: block; white-space: pre;
+    transform: translateY(calc(var(--digit) * -1.2em)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-odometer-digit::before { transition: transform .9s cubic-bezier(.2, 1.1, .4, 1); transition-delay: calc(var(--delay, 0) * 70ms); }
+    .ui-odometer-reset .ui-odometer-digit::before { transition: none; }
+  }
+</style>
+<script>
+  import { initialise, onceVisible, prefersReducedMotion } from '../../scripts/motion';
+
+  initialise('[data-ui-odometer]', (element) => {
+    const [accessible, visual] = element.children as unknown as [HTMLElement, HTMLElement];
+    const format = new Intl.NumberFormat(element.dataset.locale, JSON.parse(element.dataset.format!));
+    let visible = false;
+
+    const roll = (text: string) => {
+      const previous = [...visual.children] as HTMLElement[];
+      const isDigit = (part?: HTMLElement) => part?.classList.contains('ui-odometer-digit');
+      const targets: [HTMLElement, string][] = [];
+      // Places are matched from the right, so the ones stay the ones when the number gets longer.
+      const parts = [...text].reverse().map((character, place) => {
+        const existing = previous.at(-1 - place);
+        const digit = /\d/.test(character);
+        const part = existing && isDigit(existing) === digit ? existing : document.createElement('span');
+        if (digit) {
+          if (part !== existing) { part.className = 'ui-odometer-digit'; part.style.setProperty('--digit', '0'); }
+          part.style.setProperty('--delay', String(place));
+          targets.push([part, character]);
+        } else part.textContent = character;
+        return part;
+      });
+      visual.replaceChildren(...parts.reverse());
+      void visual.offsetWidth; // New digits need a rendered start value to roll from.
+      targets.forEach(([part, character]) => part.style.setProperty('--digit', character));
+    };
+    const update = () => {
+      const value = Number(element.dataset.value);
+      if (!Number.isFinite(value)) return;
+      const text = format.format(value);
+      accessible.textContent = text;
+      if (visible) roll(text);
+    };
+
+    if (!prefersReducedMotion()) {
+      element.classList.add('ui-odometer-reset');
+      visual.querySelectorAll<HTMLElement>('.ui-odometer-digit').forEach((digit) => digit.style.setProperty('--digit', '0'));
+      void visual.offsetWidth;
+      element.classList.remove('ui-odometer-reset');
+    }
+    onceVisible(element, () => { visible = true; update(); });
+    new MutationObserver(update).observe(element, { attributeFilter: ['data-value'] });
+  });
+</script>

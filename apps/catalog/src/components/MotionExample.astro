@@ -1,0 +1,94 @@
+---
+import '@fontsource/hanken-grotesk/700.css';
+import '@fontsource/source-sans-3/400.css';
+import AvatarGroup from '@kieksme/kieksme-astro/components/AvatarGroup';
+import Button from '@kieksme/kieksme-astro/components/Button';
+import Card from '@kieksme/kieksme-astro/components/Card';
+import Checkbox from '@kieksme/kieksme-astro/components/Checkbox';
+import DeletableItem from '@kieksme/kieksme-astro/components/DeletableItem';
+import DepthCarousel from '@kieksme/kieksme-astro/components/DepthCarousel';
+import Heading from '@kieksme/kieksme-astro/components/Heading';
+import Odometer from '@kieksme/kieksme-astro/components/Odometer';
+import SortableList from '@kieksme/kieksme-astro/components/SortableList';
+import SwipeActions from '@kieksme/kieksme-astro/components/SwipeActions';
+import TextDecode from '@kieksme/kieksme-astro/components/TextDecode';
+import ThemeToggle from '@kieksme/kieksme-astro/components/ThemeToggle';
+import ToastStack from '@kieksme/kieksme-astro/components/ToastStack';
+
+interface Props {
+  kind: 'ThemeWipe' | 'TextDecode' | 'DepthCarousel' | 'Odometer' | 'AvatarGroup' | 'SortableList' | 'ToastStack' | 'SwipeActions' | 'CheckmarkDraw' | 'DeletableItem';
+  theme?: 'light' | 'dark';
+}
+const { kind, theme = 'light' } = Astro.props;
+const modules = ['Grundlagen', 'Datenschutz', 'Prompts schreiben', 'Ergebnisse prüfen', 'Lernkontrolle'];
+const people = ['Ada Muster', 'Ben Beispiel', 'Cem Probe', 'Dana Test', 'Eli Demo'].map((name) => ({ name }));
+---
+<!-- The theme wipe changes the whole page, so that example takes its colours from the root element. -->
+<section data-theme={kind === 'ThemeWipe' ? undefined : theme} class="motion-example" data-motion-example>
+  <header>kieks.me / {kind}</header>
+  <div class="motion-stage">
+    {kind === 'ThemeWipe' && <div class="motion-stack">
+      <ThemeToggle transition="wipe" /><ThemeToggle variant="button" transition="wipe" />
+      <Card title="Hell oder dunkel?" text="Die neue Darstellung schiebt sich mit schräger Kante über die Seite." />
+    </div>}
+    {kind === 'TextDecode' && <div class="motion-stack">
+      <Heading level={2}><TextDecode text="Gute Ideen. Gemeinsam bauen." replayOnHover /></Heading>
+      <p><TextDecode text="Wissen wird wirksam, wenn es im Alltag ankommt." duration={1400} /></p>
+    </div>}
+    {kind === 'DepthCarousel' && <DepthCarousel label="Kursmodule">
+      {modules.map((title, index) => <Card title={title} eyebrow={`Modul ${index + 1}`} text="Beispielinhalt ohne echte Kursdaten." headingLevel={3} />)}
+    </DepthCarousel>}
+    {kind === 'Odometer' && <div class="motion-stack">
+      <p class="motion-number"><Odometer id="participants" value={987} /> <span>Teilnehmende</span></p>
+      <p class="motion-number"><Odometer value={0.964} format={{ style: 'percent', minimumFractionDigits: 1 }} /> <span>bestanden</span></p>
+      <div><Button data-odometer-step="25">25 mehr</Button></div>
+    </div>}
+    {kind === 'AvatarGroup' && <div class="motion-stack">
+      {(['s', 'm', 'l'] as const).map((size) => <AvatarGroup people={people} label={`Team ${size.toUpperCase()}`} size={size} />)}
+    </div>}
+    {kind === 'SortableList' && <SortableList label="Reihenfolge der Module"
+      items={modules.map((label, index) => ({ id: `module-${index + 1}`, label, description: index === 1 ? '45 Minuten, mit Übung' : undefined }))} />}
+    {kind === 'ToastStack' && <><div class="motion-row">
+      <Button data-toast="info" data-message="Deine Anmeldung wird geprüft.">Info</Button>
+      <Button data-toast="success" data-message="Dein Platz ist reserviert.">Erfolg</Button>
+      <Button data-toast="error" data-message="Speichern nicht möglich. Bitte versuche es noch einmal.">Fehler</Button>
+    </div><ToastStack /></>}
+    {kind === 'SwipeActions' && <div class="motion-stack motion-list">
+      {modules.slice(0, 3).map((title) => <SwipeActions actionsLabel={`Aktionen für ${title}`}>
+        <strong>{title}</strong>
+        <Fragment slot="actions"><Button size="s" shadow="none" variant="secondary">Merken</Button><Button size="s" shadow="none">Öffnen</Button></Fragment>
+      </SwipeActions>)}
+    </div>}
+    {kind === 'CheckmarkDraw' && <div>
+      <Checkbox id="draw-open" label="Unterlagen gelesen" mark="draw" />
+      <Checkbox id="draw-done" label="Übung abgeschlossen" mark="draw" checked />
+      <Checkbox id="draw-disabled" label="Noch nicht verfügbar" mark="draw" disabled />
+    </div>}
+    {kind === 'DeletableItem' && <ul class="motion-stack motion-list" role="list" aria-label="Gemerkte Module">
+      {modules.slice(0, 4).map((title, index) => <DeletableItem as="li" id={`saved-${index + 1}`} deleteLabel={`${title} löschen`}><strong>{title}</strong></DeletableItem>)}
+    </ul>}
+  </div>
+</section>
+<style>
+  .motion-example { min-height: 100vh; box-sizing: border-box; padding: 24px; background: var(--page-bg); color: var(--text-primary); font-family: 'Source Sans 3', Arial, sans-serif; }
+  header { padding-bottom: 16px; border-bottom: 1px solid var(--text-secondary); color: var(--text-secondary); font-size: 13px; }
+  .motion-stage { max-width: 54rem; min-width: 0; padding: 40px 8px; }
+  .motion-stack { display: grid; gap: 1.5rem; }
+  .motion-list { gap: .75rem; max-width: 32rem; margin: 0; padding: 0; list-style: none; }
+  .motion-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .motion-number { margin: 0; font: 800 3rem/1.2 'Hanken Grotesk', Arial, sans-serif; }
+  .motion-number > span:last-child { font-size: 1.25rem; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-motion-example]').forEach((example) => {
+    example.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-toast], [data-odometer-step]') : null;
+      if (button?.dataset.toast) {
+        document.dispatchEvent(new CustomEvent('ui:toast', { detail: { message: button.dataset.message, variant: button.dataset.toast } }));
+      } else if (button) {
+        const odometer = example.querySelector<HTMLElement>('#participants')!;
+        odometer.dataset.value = String(Number(odometer.dataset.value) + Number(button.dataset.odometerStep));
+      }
+    });
+  });
+</script>

@@ -1,0 +1,140 @@
+---
+/**
+ * List whose entries are lifted and dragged into a new order. The arrow buttons do the same without dragging.
+ * `ui:sort-change` reports the new order as `detail.ids`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../atoms/Icon.astro';
+export type Props = Omit<HTMLAttributes<'div'>, 'aria-label'> & {
+  items: { id: string; label: string; description?: string }[];
+  label: string;
+  /** Accessible names and announcement; `{label}`, `{position}` and `{count}` are filled in. */
+  moveUpLabel?: string;
+  moveDownLabel?: string;
+  movedMessage?: string;
+};
+const { items, label, moveUpLabel = '{label} nach oben', moveDownLabel = '{label} nach unten',
+  movedMessage = '{label}: Position {position} von {count}', class: className, ...attributes } = Astro.props;
+const name = (template: string, value: string) => template.replace('{label}', () => value);
+---
+<div {...attributes} class:list={['ui-sortable', className]} data-ui-sortable data-moved={movedMessage}>
+  <ol role="list" aria-label={label}>
+    {items.map((item) => <li data-id={item.id} data-label={item.label}>
+      <span class="ui-sortable-handle" aria-hidden="true"><Icon name="grip" /></span>
+      <span class="ui-sortable-text"><strong>{item.label}</strong>{item.description && <span>{item.description}</span>}</span>
+      <button type="button" data-direction="up" aria-label={name(moveUpLabel, item.label)}><Icon name="arrow-up" /></button>
+      <button type="button" data-direction="down" aria-label={name(moveDownLabel, item.label)}><Icon name="arrow-down" /></button>
+    </li>)}
+  </ol>
+  <span class="ui-visually-hidden" role="status"></span>
+</div>
+<style>
+  .ui-sortable { position: relative; }
+  .ui-sortable ol { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+  .ui-sortable li { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: .25rem; min-width: 0; margin: 0; padding: .5rem;
+    border: 3px solid var(--ink); background: var(--surface); color: var(--text-primary); }
+  .ui-sortable-handle, .ui-sortable button { box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; }
+  .ui-sortable-handle { cursor: grab; touch-action: none; }
+  .ui-sortable-text { display: grid; flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+  .ui-sortable-text span { color: var(--text-secondary); font-size: .9375rem; }
+  .ui-sortable button { border: 0; background: none; color: inherit; cursor: pointer; }
+  .ui-sortable button:hover { color: var(--text-link); }
+  .ui-sortable button:focus-visible { outline: 3px solid var(--text-link); outline-offset: -3px; }
+  .ui-sortable button[aria-disabled=true] { opacity: .35; cursor: default; }
+  .ui-sortable li[data-lifted] { z-index: 1; box-shadow: 8px 8px 0 var(--pop-aqua); }
+  .ui-sortable ol[data-dragging] { user-select: none; }
+  .ui-sortable ol[data-dragging], .ui-sortable ol[data-dragging] .ui-sortable-handle { cursor: grabbing; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-sortable li { transition: box-shadow .18s, scale .18s, rotate .18s; }
+    .ui-sortable li[data-lifted] { scale: 1.03; rotate: -1.75deg; }
+    .ui-sortable ol[data-dragging] li:not([data-lifted]) { transition: translate .2s cubic-bezier(.3, 1.3, .6, 1); }
+  }
+</style>
+<script>
+  import { animateReorder, initialise } from '../../scripts/motion';
+
+  initialise('[data-ui-sortable]', (root) => {
+    const list = root.querySelector('ol')!;
+    const status = root.querySelector<HTMLElement>('[role=status]')!;
+    const entries = () => [...list.children] as HTMLElement[];
+
+    const sync = () => entries().forEach((item, index, all) => {
+      // aria-disabled instead of disabled: the button keeps the focus when its entry reaches the end.
+      item.querySelector('[data-direction=up]')!.setAttribute('aria-disabled', String(index === 0));
+      item.querySelector('[data-direction=down]')!.setAttribute('aria-disabled', String(index === all.length - 1));
+    });
+    const report = (item: HTMLElement) => {
+      sync();
+      const all = entries();
+      const values: Record<string, string> = {
+        label: item.dataset.label!, position: String(all.indexOf(item) + 1), count: String(all.length),
+      };
+      status.textContent = root.dataset.moved!.replace(/\{(label|position|count)\}/g, (_, key: string) => values[key]);
+      root.dispatchEvent(new CustomEvent('ui:sort-change', { bubbles: true, detail: { ids: all.map(({ dataset }) => dataset.id!) } }));
+    };
+
+    list.addEventListener('click', (event) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button[data-direction]') : null;
+      if (!button || button.getAttribute('aria-disabled') === 'true' || 'dragging' in list.dataset) return;
+      const item = button.closest('li')!;
+      const all = entries();
+      const up = button.dataset.direction === 'up';
+      const neighbour = all[all.indexOf(item) + (up ? -1 : 1)];
+      item.dataset.lifted = '';
+      // Moving the neighbour instead of the entry keeps the focus on the button.
+      animateReorder(all, () => (up ? item.after(neighbour) : item.before(neighbour)));
+      setTimeout(() => { if (!('dragging' in list.dataset)) delete item.dataset.lifted; }, 260);
+      report(item);
+    });
+
+    list.addEventListener('pointerdown', (event) => {
+      const handle = event.target instanceof Element ? event.target.closest<HTMLElement>('.ui-sortable-handle') : null;
+      if (!handle || event.button !== 0 || !event.isPrimary || 'dragging' in list.dataset) return;
+      event.preventDefault();
+      const item = handle.closest('li')!;
+      const all = entries();
+      const from = all.indexOf(item);
+      let to = from;
+      const pageY = (y: number) => y + scrollY;
+      const boxes = all.map((entry) => { const { top, height } = entry.getBoundingClientRect(); return { middle: pageY(top) + height / 2, height }; });
+      const space = boxes[from].height + (parseFloat(getComputedStyle(list).rowGap) || 0);
+      const startY = pageY(event.clientY);
+      let pointerY = event.clientY;
+      list.dataset.dragging = '';
+      item.dataset.lifted = '';
+      handle.setPointerCapture(event.pointerId);
+
+      const update = () => {
+        const distance = pageY(pointerY) - startY;
+        item.style.translate = `0 ${distance}px`;
+        const middle = boxes[from].middle + distance;
+        to = boxes.filter((box, index) => index !== from && box.middle < middle).length;
+        all.forEach((entry, index) => {
+          if (entry === item) return;
+          const shift = index > from && index <= to ? -space : index < from && index >= to ? space : 0;
+          entry.style.translate = `0 ${shift}px`;
+        });
+      };
+      const move = ({ clientY }: PointerEvent) => { pointerY = clientY; update(); };
+      const finish = (keep: boolean) => {
+        controller.abort();
+        animateReorder(all, () => {
+          delete list.dataset.dragging;
+          delete item.dataset.lifted;
+          all.forEach((entry) => { entry.style.translate = ''; });
+          if (!keep || to === from) return;
+          if (to > from) all[to].after(item); else all[to].before(item);
+        });
+        if (keep && to !== from) report(item);
+      };
+      const controller = new AbortController();
+      const { signal } = controller;
+      handle.addEventListener('pointermove', move, { signal });
+      handle.addEventListener('pointerup', () => finish(true), { signal });
+      handle.addEventListener('pointercancel', () => finish(false), { signal });
+      addEventListener('scroll', update, { signal, passive: true });
+      addEventListener('keydown', ({ key }) => { if (key === 'Escape') finish(false); }, { signal });
+    });
+    sync();
+  });
+</script>

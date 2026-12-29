@@ -4,17 +4,19 @@ interface Props {
   label?: string; persist?: boolean; storageKey?: string; class?: string;
   variant?: 'selection' | 'button'; defaultMode?: 'light' | 'dark' | 'system';
   unstyled?: boolean; iconClass?: string; lightLabel?: string; darkLabel?: string; themeAttribute?: boolean;
+  /** `wipe` uncovers the new theme with a slanted edge. Browsers without view transitions switch at once. */
+  transition?: 'none' | 'wipe';
 }
 const {
   label = 'Farbdarstellung', persist = false, storageKey = 'kieksme-theme', class: className = '',
   variant = 'selection', defaultMode, unstyled = false, iconClass,
-  lightLabel = 'Hellmodus aktivieren', darkLabel = 'Dunkelmodus aktivieren', themeAttribute = true,
+  lightLabel = 'Hellmodus aktivieren', darkLabel = 'Dunkelmodus aktivieren', themeAttribute = true, transition = 'none',
 } = Astro.props;
 const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }, { mode: 'system', name: 'System' }] as const;
 ---
 <div class:list={['ui-theme-toggle', variant === 'selection' && className]}
   role={variant === 'selection' ? 'group' : undefined} aria-label={variant === 'selection' ? label : undefined}
-  data-ui-theme-toggle data-persist={persist ? 'true' : 'false'} data-storage-key={storageKey} data-default-mode={defaultMode} data-theme-attribute={themeAttribute ? 'true' : 'false'}>
+  data-ui-theme-toggle data-persist={persist ? 'true' : 'false'} data-storage-key={storageKey} data-default-mode={defaultMode} data-theme-attribute={themeAttribute ? 'true' : 'false'} data-transition={transition}>
   {variant === 'button' ? <button type="button" class:list={['ui-theme-button', unstyled && 'ui-theme-unstyled', className]}
     data-ui-theme-flip data-light-label={lightLabel} data-dark-label={darkLabel} aria-label={darkLabel} title={darkLabel}>
     <slot name="icon">
@@ -39,7 +41,29 @@ const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }
   .ui-theme-toggle :global(svg) { display: block; flex-shrink: 0; }
   .ui-theme-toggle [hidden] { display: none !important; }
 </style>
+<style is:global>
+  /* The attribute exists only during the wipe, so page transitions of the consumer keep their own look. */
+  [data-ui-theme-wipe]::view-transition-group(root), [data-ui-theme-wipe]::view-transition-old(root),
+  [data-ui-theme-wipe]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  /* Elements with their own transition name would leave the page snapshot and change without the wipe. */
+  [data-ui-theme-wipe] * { view-transition-name: none !important; }
+</style>
 <script>
+  import { prefersReducedMotion } from '../../scripts/motion';
+
+  let latestWipe: ViewTransition | undefined;
+  /** Shows the page in the new theme behind a slanted edge that moves from left to right. */
+  function wipe(change: () => void) {
+    if (!document.startViewTransition || prefersReducedMotion()) { change(); return; }
+    const root = document.documentElement;
+    root.dataset.uiThemeWipe = '';
+    const transition = latestWipe = document.startViewTransition(change);
+    transition.ready.then(() => root.animate(
+      { clipPath: ['polygon(0 0, 0 0, -30% 100%, -30% 100%)', 'polygon(0 0, 130% 0, 100% 100%, -30% 100%)'] },
+      { duration: 550, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => { /* Skipped, for example in a background tab: the theme has changed anyway. */ });
+    void transition.finished.finally(() => { if (latestWipe === transition) delete root.dataset.uiThemeWipe; });
+  }
   function initialiseThemeToggles() {
     const toggles = document.querySelectorAll<HTMLElement>('[data-ui-theme-toggle]');
     const system = matchMedia('(prefers-color-scheme: dark)');
@@ -79,7 +103,9 @@ const modes = [{ mode: 'light', name: 'Hell' }, { mode: 'dark', name: 'Dunkel' }
         if (!button || !toggle.contains(button)) return;
         const selected = button.hasAttribute('data-ui-theme-flip')
           ? (document.documentElement.classList.contains('dark') ? 'light' : 'dark') : button.dataset.uiThemeMode;
-        if (valid(selected)) apply(selected, toggle.dataset.persist === 'true', key, toggle.dataset.themeAttribute !== 'false');
+        if (!valid(selected)) return;
+        const change = () => apply(selected, toggle.dataset.persist === 'true', key, toggle.dataset.themeAttribute !== 'false');
+        if (toggle.dataset.transition === 'wipe') wipe(change); else change();
       });
     });
     if (!document.documentElement.dataset.uiThemeListener) {

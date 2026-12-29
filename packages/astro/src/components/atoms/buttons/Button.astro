@@ -18,7 +18,7 @@ const classes = ['ui-button', `ui-button-${variant}`, `ui-button-size-${size}`, 
 {href && !type ? (
   <a {...attributes} href={disabled ? undefined : href} target={target}
     rel={rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined)}
-    class:list={classes} aria-disabled={disabled || undefined}
+    class:list={classes} aria-disabled={disabled ? true : undefined}
     tabindex={disabled ? -1 : attributes.tabindex}>
     {hasSlot ? <slot /> : label}
   </a>

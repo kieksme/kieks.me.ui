@@ -5,6 +5,7 @@ packages/email/preview/
 packages/email/src/compiled.ts
 apps/catalog/dist/
 apps/catalog/.astro/
+packages/astro/.astro/
 apps/catalog/playwright-results/
 
 .release/

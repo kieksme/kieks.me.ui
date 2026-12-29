@@ -1,0 +1,130 @@
+---
+/**
+ * Short messages that stack up in the corner and spread out on hover or focus. Place it once per page and send
+ * `document.dispatchEvent(new CustomEvent('ui:toast', { detail: { message: 'Gespeichert.', variant: 'success' } }))`.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../atoms/Icon.astro';
+export type Props = Omit<HTMLAttributes<'section'>, 'aria-label'> & {
+  label?: string;
+  closeLabel?: string;
+  /** Milliseconds a message stays; 0 keeps it. Errors stay until they are closed. `detail.duration` overrides both. */
+  duration?: number;
+  /** Number of messages visible at once; older ones wait behind them. */
+  limit?: number;
+};
+const { label = 'Benachrichtigungen', closeLabel = 'Schließen', duration = 6000, limit = 3, class: className, ...attributes } = Astro.props;
+---
+<section {...attributes} class:list={['ui-toasts', className]} aria-label={label} aria-live="polite" data-ui-toasts data-duration={duration} data-limit={limit}>
+  <template><div class="ui-toast"><p></p><button type="button" aria-label={closeLabel}><Icon name="close" /></button></div></template>
+</section>
+<style is:global>
+  .ui-toasts { position: fixed; inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto; z-index: 100;
+    display: grid; align-items: end; width: min(22rem, calc(100vw - 2rem)); }
+  .ui-toast { grid-area: 1 / 1; position: relative; box-sizing: border-box; display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .5rem .5rem .5rem 1.4rem;
+    border: 3px solid var(--ink); background: var(--surface); color: var(--text-primary); box-shadow: inset 7px 0 0 var(--accent, var(--pop-aqua)), 4px 4px 0 var(--ink);
+    transform: translateY(calc(var(--index) * -.7rem)) scale(calc(1 - var(--index) * .05)) rotate(var(--tilt, 0deg)); transform-origin: 50% 0; }
+  /* Waiting messages lie askew like a pile of stickers; the front one and the spread stack are straight to read. */
+  .ui-toast[data-tilt=left] { --tilt: -2.5deg; }
+  .ui-toast[data-tilt=right] { --tilt: 2deg; }
+  .ui-toasts:is(:hover, :focus-within) .ui-toast { transform: translateY(calc(var(--lift) * -1px)); }
+  /* Bridges the gap between spread messages, so the stack stays open while the pointer crosses it. */
+  .ui-toast::after { content: ''; position: absolute; inset: 100% 0 auto; height: 1rem; }
+  .ui-toast[data-waiting] { visibility: hidden; opacity: 0; }
+  .ui-toast-success { --accent: var(--pop-purple); }
+  .ui-toast-error { --accent: var(--text-link); }
+  .ui-toast p { flex: 1; min-width: 0; margin: 0; font-family: 'Source Sans 3', Arial, sans-serif; line-height: 1.4; overflow-wrap: anywhere; }
+  .ui-toast button { box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .ui-toast button:focus-visible { outline: 3px solid var(--text-link); outline-offset: -3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-toast { transition: transform .35s cubic-bezier(.2, 1.1, .4, 1), opacity .2s, visibility .2s; animation: ui-toast-in .35s cubic-bezier(.2, 1.1, .4, 1); }
+  }
+  @media print { .ui-toasts { display: none; } }
+  @keyframes ui-toast-in { from { opacity: 0; transform: translateY(120%) rotate(-9deg); } }
+</style>
+<script>
+  import { initialise, prefersReducedMotion } from '../../scripts/motion';
+
+  type ToastDetail = { message: string; variant?: 'info' | 'success' | 'error'; duration?: number };
+  type Toast = { element: HTMLElement; remaining: number; startedAt: number; timer?: ReturnType<typeof setTimeout> };
+  const gap = 12;
+
+  initialise('[data-ui-toasts]', (stack) => {
+    const template = stack.querySelector('template')!;
+    const limit = Number(stack.dataset.limit);
+    /** Newest first. */
+    let toasts: Toast[] = [];
+    let returnFocus: Element | null = null;
+
+    const pause = (toast: Toast) => {
+      if (toast.timer === undefined) return;
+      clearTimeout(toast.timer);
+      toast.timer = undefined;
+      toast.remaining -= performance.now() - toast.startedAt;
+    };
+    const update = () => {
+      const reading = stack.matches(':hover, :focus-within');
+      let lift = 0;
+      toasts.forEach((toast, index) => {
+        const { element } = toast;
+        const waiting = index >= limit;
+        element.style.setProperty('--index', String(Math.min(index, limit)));
+        element.style.setProperty('--lift', String(lift));
+        element.style.zIndex = String(toasts.length - index);
+        element.toggleAttribute('data-waiting', waiting);
+        element.dataset.tilt = index === 0 ? 'none' : index % 2 ? 'left' : 'right';
+        lift += element.offsetHeight + gap;
+        // Time only runs while a message can be seen and nobody is reading.
+        if (waiting || reading) pause(toast);
+        else if (toast.timer === undefined && toast.remaining !== Infinity) {
+          toast.startedAt = performance.now();
+          toast.timer = setTimeout(() => void close(toast), Math.max(0, toast.remaining));
+        }
+      });
+    };
+    const close = async (toast: Toast) => {
+      if (!toasts.includes(toast)) return;
+      pause(toast);
+      const { element } = toast;
+      const index = toasts.indexOf(toast);
+      const hadFocus = element.contains(document.activeElement);
+      toasts = toasts.filter((other) => other !== toast);
+      if (hadFocus) {
+        const next = toasts[Math.min(index, toasts.length - 1, limit - 1)]?.element.querySelector('button') ?? returnFocus;
+        if (next instanceof HTMLElement && next.isConnected) next.focus();
+      }
+      element.inert = true;
+      update();
+      if (!prefersReducedMotion()) {
+        await element.animate({ translate: ['0', '110%'], rotate: ['0deg', '10deg'], opacity: [1, 0] }, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished;
+      }
+      element.remove();
+      update();
+    };
+
+    const show = (event: Event) => {
+      if (!stack.isConnected) { document.removeEventListener('ui:toast', show); return; }
+      const { message, variant = 'info', duration } = (event as CustomEvent<ToastDetail>).detail;
+      const element = (template.content.firstElementChild!.cloneNode(true)) as HTMLElement;
+      element.classList.add(`ui-toast-${variant}`);
+      if (variant === 'error') element.setAttribute('role', 'alert');
+      element.querySelector('p')!.textContent = message;
+      const time = duration ?? (variant === 'error' ? 0 : Number(stack.dataset.duration));
+      const toast: Toast = { element, remaining: time > 0 ? time : Infinity, startedAt: 0 };
+      element.querySelector('button')!.addEventListener('click', () => void close(toast));
+      stack.append(element);
+      toasts.unshift(toast);
+      update();
+    };
+
+    document.addEventListener('ui:toast', show);
+    stack.addEventListener('pointerenter', update);
+    stack.addEventListener('pointerleave', update);
+    stack.addEventListener('focusin', (event) => {
+      if (!stack.contains(event.relatedTarget as Node | null)) returnFocus = event.relatedTarget as Element | null;
+      update();
+    });
+    // :focus-within still matches while focusout runs.
+    stack.addEventListener('focusout', () => queueMicrotask(update));
+  });
+</script>
