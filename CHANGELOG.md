@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.4](https://github.com/kieksme/kieks.me.ui/compare/0.5.3...0.5.4) (2026-12-29)
+
+
+### Features
+
+* **astro:** add animated components ([#22](https://github.com/kieksme/kieks.me.ui/issues/22)) ([42570aa](https://github.com/kieksme/kieks.me.ui/commit/42570aacad09e50bd22ccc91cd382d54b72d4e8c))
+
 ## [0.5.3](https://github.com/kieksme/kieks.me.ui/compare/0.5.2...0.5.3) (2026-12-24)
 
 
