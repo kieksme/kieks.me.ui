@@ -31,3 +31,5 @@ ThemeToggle supports `variant="selection"` (sun/moon/computer) and `variant="but
 Use `themeAttribute={false}` for a legacy site whose theme CSS is driven exclusively by the `.dark` class; this prevents data-theme selectors from overriding existing site variables.
 
 `RadioOption` is the reusable native radio answer component used by `RadioGroup`. It supports labels, required/disabled/error states and described-by hints. `ContrastToggle` exposes a persistent pressed state and the root `data-contrast` preference; consumers supply their high-contrast color tokens. Both preserve native keyboard behavior and forced-color support.
+
+`ChartMeter` renders a native meter. Supply a label or pair it with equivalent visible text and set `aria-hidden="true"` on the meter. `ChartTimeline` renders ordered columns and an expandable data table. Pass `caption`, `detailsLabel` and the three table `columns` as props. After `customElements.whenDefined('ui-chart-timeline')`, assign the ordered `series` array to the rendered element. Each entry supplies `label`, `total`, `highlighted` and a localized `detail` string. The consumer defines the period and computes the values.
