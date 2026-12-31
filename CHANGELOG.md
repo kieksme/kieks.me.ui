@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/kieksme/kieks.me.ui/compare/0.6.1...0.6.2) (2026-12-31)
+
+
+### Features
+
+* **astro:** add accessible meter and activity charts ([76ca697](https://github.com/kieksme/kieks.me.ui/commit/76ca697c9feb38b6d7baa750bce2d8c3bbabfeb9))
+
 ## [0.6.1](https://github.com/kieksme/kieks.me.ui/compare/0.6.0...0.6.1) (2026-12-29)
 
 
