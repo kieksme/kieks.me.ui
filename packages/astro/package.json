@@ -23,6 +23,8 @@
     "./components/CardFeature": "./src/components/molecules/cards/CardFeature.astro",
     "./components/CardService": "./src/components/molecules/cards/CardService.astro",
     "./components/CardStep": "./src/components/molecules/cards/CardStep.astro",
+    "./components/ChartMeter": "./src/components/atoms/ChartMeter.astro",
+    "./components/ChartTimeline": "./src/components/molecules/ChartTimeline.astro",
     "./components/Checkbox": "./src/components/molecules/forms/Checkbox.astro",
     "./components/ContrastToggle": "./src/components/atoms/ContrastToggle.astro",
     "./components/DeletableItem": "./src/components/molecules/DeletableItem.astro",
