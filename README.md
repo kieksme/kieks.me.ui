@@ -47,3 +47,5 @@ Siehe `docs/migration.md` und `docs/releases.md`. Keine Produktivänderung oder 
 Der interaktive Katalog ist für `https://ui.kieks.me` vorgesehen. Allgemeine Anleitungen und Beiträge gehören ins GitHub-Wiki; versionsabhängige technische Dokumentation bleibt mit dem Code unter `docs/`. Das Wiki wird durch den Build nicht automatisch veröffentlicht.
 
 GitHub Pages verwendet `.github/workflows/pages.yml`. Der Workflow liest Origin und Basispfad aus der Pages-Konfiguration, baut den Katalog und veröffentlicht `apps/catalog/dist`. Solange keine Custom Domain eingerichtet ist, gilt der GitHub-Projektpfad `/kieks.me.ui`. Für die Custom Domain sind in Pages `ui.kieks.me` und bei IONOS ein CNAME `ui` auf `kieksme.github.io` einzurichten; anschließend DNS und HTTPS prüfen. Vorhandene Website- und Mail-Records bleiben erhalten.
+
+Der Komponentenkatalog trägt den Namen **kieks.me.ui**. Startseite und Browser-Favicon verwenden das vorhandene kieks.me-Logo aus der Komponentenbibliothek; das Favicon berücksichtigt das Farbschema des Betriebssystems.
