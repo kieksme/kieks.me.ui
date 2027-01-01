@@ -37,9 +37,14 @@ try {
   assert.equal(await page.locator('head link[rel="icon"]:not([media])').getAttribute('href'), faviconHref);
   for (const scheme of ['light', 'dark']) {
     const href = await page.locator(`head link[rel="icon"][media="(prefers-color-scheme: ${scheme})"]`).getAttribute('href');
-    const icon = await page.request.get(new URL(href, base).href);
-    assert.equal(icon.status(), 200);
-    assert.match(icon.headers()['content-type'], /^image\/svg\+xml/);
+    if (href.startsWith('data:')) {
+      assert.match(href, /^data:image\/svg\+xml,/);
+      assert.match(decodeURIComponent(href.split(',')[1]), /^<svg\b/);
+    } else {
+      const icon = await page.request.get(new URL(href, base).href);
+      assert.equal(icon.status(), 200);
+      assert.match(icon.headers()['content-type'], /^image\/svg\+xml/);
+    }
   }
   const favicon = await page.request.get(new URL(faviconHref, base).href);
   assert.equal(favicon.status(), 200);
