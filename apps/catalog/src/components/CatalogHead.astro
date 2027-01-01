@@ -1,6 +1,8 @@
 ---
 import icon from '../../../../packages/astro/src/assets/logo.svg?url';
 import darkIcon from '../../../../packages/astro/src/assets/logo-dark.svg?url';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
+<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
 <link rel="icon" type="image/svg+xml" href={icon} media="(prefers-color-scheme: light)" />
 <link rel="icon" type="image/svg+xml" href={darkIcon} media="(prefers-color-scheme: dark)" />

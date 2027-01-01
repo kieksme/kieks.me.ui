@@ -1,0 +1,37 @@
+---
+/**
+ * Check mark with a short confetti burst for completed steps. It plays once whenever it becomes visible,
+ * so toggling `hidden` replays it. Decorative; state the success in text next to it.
+ */
+import type { HTMLAttributes } from 'astro/types';
+export type Props = HTMLAttributes<'span'> & { confetti?: boolean };
+const { confetti = true, class: className, ...attributes } = Astro.props;
+const pieces = Array.from({ length: 10 }, (_, index) => `--angle: ${index * 36}deg; --reach: ${index % 2 ? 2.6 : 3.4}rem`);
+---
+<span {...attributes} aria-hidden="true" class:list={['ui-success-mark', className]}>
+  {confetti && pieces.map(style => <i style={style}></i>)}
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="m5 12 5 5L20 7" /></svg>
+</span>
+<style>
+  :where(.ui-success-mark:not([hidden])) { display: inline-grid; }
+  .ui-success-mark { position: relative; place-items: center; box-sizing: border-box; flex-shrink: 0; width: 3rem; height: 3rem;
+    border: 3px solid var(--ink); background: var(--pop-aqua); color: var(--pop-navy); box-shadow: 4px 4px 0 var(--pop-fuchsia); }
+  .ui-success-mark svg { display: block; }
+  .ui-success-mark path { stroke-dasharray: 1; }
+  .ui-success-mark i { position: absolute; top: 50%; left: 50%; width: .5rem; height: .5rem; margin: -.25rem; opacity: 0; background: var(--pop-fuchsia); pointer-events: none; }
+  .ui-success-mark i:nth-of-type(3n) { background: var(--pop-aqua); }
+  .ui-success-mark i:nth-of-type(3n + 1) { background: var(--pop-purple); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-success-mark { animation: ui-success-pop .45s cubic-bezier(.3, 1.6, .6, 1) both; }
+    .ui-success-mark path { animation: ui-success-draw .35s .25s ease-out both; }
+    .ui-success-mark i { animation: ui-success-confetti .8s .2s ease-out; }
+  }
+  @media print { .ui-success-mark i { display: none; } }
+  @keyframes ui-success-pop { from { transform: scale(.4) rotate(-12deg); } to { transform: none; } }
+  @keyframes ui-success-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ui-success-confetti {
+    0% { opacity: 1; transform: rotate(var(--angle)) translateX(1rem); }
+    60% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(var(--angle)) translateX(var(--reach)) rotate(180deg) scale(.6); }
+  }
+</style>

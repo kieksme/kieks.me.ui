@@ -1,0 +1,27 @@
+---
+import ChartMeter from '@kieksme/kieksme-astro/components/ChartMeter';
+import ChartTimeline from '@kieksme/kieksme-astro/components/ChartTimeline';
+const { timeline = false } = Astro.props;
+---
+
+{timeline ? (
+  <div data-chart-example>
+    <ChartTimeline caption="Balkenhöhe: Antworten. Dunkler Anteil: richtige Antworten." detailsLabel="Tageswerte anzeigen" columns={['Tag', 'Beantwortet', 'Richtig']} />
+  </div>
+) : (
+  <div>
+    <p>6 von 8 richtig</p>
+    <ChartMeter value={6} max={8} aria-hidden="true" />
+  </div>
+)}
+
+<script>
+  await customElements.whenDefined('ui-chart-timeline');
+  for (const chart of document.querySelectorAll('[data-chart-example] ui-chart-timeline')) {
+    Object.assign(chart, { series: [
+      { label: 'Montag', total: 3, highlighted: 2, detail: '2 (67 %)' },
+      { label: 'Dienstag', total: 0, highlighted: 0, detail: '0' },
+      { label: 'Mittwoch', total: 5, highlighted: 4, detail: '4 (80 %)' },
+    ] });
+  }
+</script>

@@ -25,15 +25,16 @@ export function validateManifests({ root, catalog, manifests, refType, refName }
 
 /**
  * Decides what to publish before anything is written, so a problem with one package cannot leave a partial release.
- * `registry` maps a package name to its published versions ({ version: integrity }), or to null if npm does not know the package.
+ * `registry` maps a package name to its published versions ({ version: checksum }), or to null if the registry does not know the package.
+ * `canCreate` is for registries that accept a new package from CI (GitHub Packages, unlike npm Trusted Publishing).
  */
-export function planPublish(packs, registry) {
+export function planPublish(packs, registry, { canCreate = false } = {}) {
   const missing = packs.filter((pack) => registry[pack.name] === null).map((pack) => pack.name);
-  if (missing.length > 0) {
+  if (missing.length > 0 && !canCreate) {
     throw new Error(`Not on npm yet: ${missing.join(', ')}. Trusted Publishing cannot create packages, so a maintainer must publish the first version once (docs/releases.md). Nothing was published.`);
   }
   return packs.map((pack) => {
-    const versions = registry[pack.name];
+    const versions = registry[pack.name] === null ? {} : registry[pack.name];
     if (!versions) throw new Error(`Unknown registry state for ${pack.name}. Nothing was published.`);
     const existing = versions[pack.version];
     if (existing !== undefined && existing !== pack.integrity) throw new Error(`${pack.name}@${pack.version} exists with different content; bump its version. Nothing was published.`);

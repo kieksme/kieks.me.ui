@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   release-please:
-    runs-on: ubuntu-latest
+    runs-on: { group: homelab-public }
     steps:
       - uses: release-please-oss/release-please-action@v7.0.0
         id: release
@@ -27,8 +27,15 @@ jobs:
       # Tags created with GITHUB_TOKEN do not trigger other workflows,
       # while workflow_dispatch always does. release.yml publishes idempotently
       # via npm Trusted Publishing (workflow: release.yml, environment: npm-release).
+      # The homelab runner has no gh CLI, so the dispatch goes through the REST API.
       - name: Trigger npm publication workflow
         if: ${{ steps.release.outputs.release_created == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run release.yml --ref main -f publish=true
+        run: |
+          curl --fail-with-body -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches" \
+            -d '{"ref":"main","inputs":{"publish":"true"}}'

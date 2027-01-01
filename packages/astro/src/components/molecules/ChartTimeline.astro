@@ -1,0 +1,87 @@
+---
+interface Props {
+  caption: string;
+  detailsLabel: string;
+  columns: [label: string, total: string, highlighted: string];
+}
+const { caption, detailsLabel, columns } = Astro.props;
+---
+
+<ui-chart-timeline>
+  <figure>
+    <figcaption>{caption}</figcaption>
+    <div data-bars aria-hidden="true"></div>
+    <details>
+      <summary>{detailsLabel}</summary>
+      <table>
+        <thead><tr>{columns.map((label) => <th scope="col">{label}</th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+  </figure>
+  <template data-column>
+    <div><div><span></span></div></div>
+  </template>
+  <template data-row>
+    <tr><th scope="row"></th><td></td><td></td></tr>
+  </template>
+</ui-chart-timeline>
+
+<script>
+  type Entry = { label: string; total: number; highlighted: number; detail: string };
+
+  class ChartTimeline extends HTMLElement {
+    set series(entries: readonly Entry[]) {
+      const bars = this.querySelector<HTMLElement>('[data-bars]');
+      const data = this.querySelector('tbody');
+      const column = this.querySelector<HTMLTemplateElement>('[data-column]');
+      const row = this.querySelector<HTMLTemplateElement>('[data-row]');
+      if (!bars || !data || !column || !row) return;
+      bars.replaceChildren();
+      data.replaceChildren();
+      bars.style.setProperty('--ui-chart-columns', String(Math.max(entries.length, 1)));
+      const peak = Math.max(1, ...entries.map(({ total }) => total));
+      for (const entry of entries) {
+        const visual = column.content.cloneNode(true) as DocumentFragment;
+        const bar = visual.querySelector<HTMLElement>('div > div')!;
+        const highlighted = bar.querySelector('span')!;
+        bar.style.height = `${100 * entry.total / peak}%`;
+        highlighted.style.height = `${entry.total ? 100 * entry.highlighted / entry.total : 0}%`;
+        bar.title = `${entry.label} · ${entry.detail}`;
+        bars.append(visual);
+        if (!entry.total) continue;
+        const cells = row.content.cloneNode(true) as DocumentFragment;
+        cells.querySelector('th')!.textContent = entry.label;
+        const [total, detail] = cells.querySelectorAll('td');
+        total!.textContent = String(entry.total);
+        detail!.textContent = entry.detail;
+        data.append(cells);
+      }
+    }
+  }
+
+  if (!customElements.get('ui-chart-timeline'))
+    customElements.define('ui-chart-timeline', ChartTimeline);
+</script>
+
+<style>
+  figure { margin: 0; }
+  [data-bars] {
+    display: grid;
+    grid-template-columns: repeat(var(--ui-chart-columns, 1), minmax(0, 1fr));
+    gap: 1px;
+    height: 7rem;
+    border-block-end: 1px solid currentColor;
+    margin-block: 0.75rem;
+  }
+  [data-bars] div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+  }
+  [data-bars] > div > div { background: light-dark(#a6bacf, #a4b9cd); }
+  [data-bars] span { background: light-dark(#28567b, #335e83); }
+  table { width: 100%; text-align: start; margin-block-start: 0.5rem; }
+  :is(td, th) { padding: 0.25rem; }
+</style>

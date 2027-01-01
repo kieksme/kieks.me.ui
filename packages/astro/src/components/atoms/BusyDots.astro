@@ -1,0 +1,19 @@
+---
+/** Three hopping squares for waiting times. Decorative; say what is happening in text next to it. */
+import type { HTMLAttributes } from 'astro/types';
+export type Props = HTMLAttributes<'span'>;
+const { class: className, ...attributes } = Astro.props;
+---
+<span {...attributes} aria-hidden="true" class:list={['ui-busy-dots', className]}><i></i><i></i><i></i></span>
+<style>
+  :where(.ui-busy-dots:not([hidden])) { display: inline-flex; align-items: center; gap: .3em; }
+  .ui-busy-dots i { box-sizing: border-box; width: .7em; height: .7em; border: 2px solid var(--ink); background: var(--pop-aqua); }
+  .ui-busy-dots i:nth-child(2) { background: var(--pop-fuchsia); }
+  .ui-busy-dots i:nth-child(3) { background: var(--pop-purple); }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-busy-dots i { animation: ui-busy-hop 1s ease-in-out infinite; }
+    .ui-busy-dots i:nth-child(2) { animation-delay: .12s; }
+    .ui-busy-dots i:nth-child(3) { animation-delay: .24s; }
+  }
+  @keyframes ui-busy-hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-.45em) rotate(45deg); } }
+</style>

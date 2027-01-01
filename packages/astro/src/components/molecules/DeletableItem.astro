@@ -1,0 +1,76 @@
+---
+/**
+ * Entry with a delete button. It slides out, then the gap closes and the element leaves the document.
+ * `ui:delete` fires first and can be cancelled to ask or to wait for a server; dispatch `ui:collapse` on the entry
+ * to continue. `ui:deleted` fires on the parent element afterwards.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '../atoms/Icon.astro';
+export type Props = Omit<HTMLAttributes<'div'>, 'id'> & {
+  /** Identifies the entry in the events. */
+  id: string;
+  /** Accessible name of the delete button; name the entry in it. */
+  deleteLabel: string;
+  as?: 'div' | 'li';
+};
+const { id, deleteLabel, as: Element = 'div', class: className, ...attributes } = Astro.props;
+---
+<Element {...attributes} id={id} class:list={['ui-deletable', className]} data-ui-deletable>
+  <div class="ui-deletable-body"><slot /></div>
+  <button type="button" class="ui-deletable-button" aria-label={deleteLabel} data-ui-delete><Icon name="trash" /></button>
+</Element>
+<style>
+  :where(.ui-deletable:not([hidden])) { display: flex; }
+  .ui-deletable { box-sizing: border-box; align-items: center; gap: .75rem; min-width: 0; padding: .75rem 1rem; border: 3px solid var(--ink);
+    background: var(--surface); color: var(--text-primary); }
+  .ui-deletable-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ui-deletable-button { box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0;
+    border: 0; background: none; color: inherit; cursor: pointer; }
+  .ui-deletable-button:hover { color: var(--text-link); }
+  .ui-deletable-button:focus-visible { outline: 3px solid var(--text-link); outline-offset: -3px; }
+</style>
+<script>
+  import { initialise, prefersReducedMotion } from '../../scripts/motion';
+
+  /** Focus moves on to a neighbouring entry, otherwise keyboard users would start again at the top of the page. */
+  function moveFocus(item: HTMLElement) {
+    if (!item.contains(document.activeElement)) return;
+    const entries = [...(item.parentElement?.querySelectorAll<HTMLElement>(':scope > [data-ui-deletable]:not([inert])') ?? [])];
+    const index = entries.indexOf(item);
+    const neighbour = entries[index + 1] ?? entries[index - 1];
+    if (neighbour) { neighbour.querySelector<HTMLElement>('[data-ui-delete]')?.focus(); return; }
+    const parent = item.parentElement;
+    if (parent && !parent.hasAttribute('tabindex')) parent.tabIndex = -1;
+    parent?.focus();
+  }
+
+  async function collapse(item: HTMLElement) {
+    if (item.inert) return;
+    const parent = item.parentElement;
+    moveFocus(item);
+    item.inert = true;
+    if (!prefersReducedMotion()) {
+      await item.animate({ translate: ['0', '2rem 1rem'], rotate: ['0deg', '4deg'], opacity: [1, 0] }, { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished;
+      const { height, paddingBlock, borderBlockWidth, marginBlockEnd } = getComputedStyle(item);
+      const gap = parent ? parseFloat(getComputedStyle(parent).rowGap) || 0 : 0;
+      item.style.overflow = 'hidden';
+      item.style.minHeight = '0';
+      // The negative margin also closes the gap of a grid or flex list, so the rest does not jump at the end.
+      await item.animate(
+        [{ height, paddingBlock, borderBlockWidth, marginBlockEnd },
+          { height: 0, paddingBlock: 0, borderBlockWidth: 0, marginBlockEnd: `${-gap}px` }],
+        { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' },
+      ).finished;
+    }
+    item.remove();
+    parent?.dispatchEvent(new CustomEvent('ui:deleted', { bubbles: true, detail: { id: item.id } }));
+  }
+
+  initialise('[data-ui-deletable]', (item) => {
+    item.addEventListener('ui:collapse', (event) => { if (event.target === item) void collapse(item); });
+    item.querySelector('[data-ui-delete]')!.addEventListener('click', () => {
+      const request = new CustomEvent('ui:delete', { bubbles: true, cancelable: true, detail: { id: item.id } });
+      if (item.dispatchEvent(request)) void collapse(item);
+    });
+  });
+</script>

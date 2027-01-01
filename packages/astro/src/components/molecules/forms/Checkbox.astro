@@ -1,0 +1,31 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+type Props=Omit<HTMLAttributes<'input'>,'type'> & {id:string;label:string;hint?:string;error?:string;
+  /** `draw` replaces the native mark with a check mark that draws itself. */
+  mark?:'native'|'draw'};
+const {id,label,hint,error,mark='native',class:className='',...attributes}=Astro.props;
+const describedBy=[attributes['aria-describedby'],hint&&`${id}-hint`,error&&`${id}-error`].filter(Boolean).join(' ')||undefined;
+---
+<div class:list={['ui-field',className]}><label class="ui-check-option" for={id}><span class:list={['ui-check-box',mark==='draw'&&'ui-check-draw']}><input {...attributes} id={id} type="checkbox" class="ui-check-control" aria-describedby={describedBy} aria-invalid={error?'true':attributes['aria-invalid']} />{mark==='draw'&&<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true" focusable="false"><path pathLength="1" d="m4 12 6 6L20 6" /></svg>}</span><span>{label}</span></label>{hint&&<p class="ui-field-hint" id={`${id}-hint`}>{hint}</p>}{error&&<p class="ui-field-error" id={`${id}-error`}>{error}</p>}</div>
+<style>
+  .ui-check-box { display: contents; }
+  .ui-check-draw { position: relative; display: block; flex-shrink: 0; width: 1.5rem; height: 1.5rem; color: var(--pop-navy); }
+  .ui-check-draw input { appearance: none; box-sizing: border-box; display: block; width: 100%; height: 100%; margin: 0;
+    border: 3px solid var(--text-primary); background: var(--surface); cursor: inherit; }
+  .ui-check-draw input:checked { background: var(--pop-aqua); rotate: -6deg; }
+  .ui-check-draw svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 5px; box-sizing: border-box; pointer-events: none; }
+  .ui-check-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .ui-check-draw input:checked + svg path { stroke-dashoffset: 0; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-check-draw input { transition: background-color .15s, rotate .2s; }
+    /* Opacity hides the dot that some browsers paint for an empty dash. */
+    .ui-check-draw path { transition: stroke-dashoffset .15s ease-in, opacity 0s .15s; }
+    .ui-check-draw input:checked { animation: ui-check-pop .3s cubic-bezier(.3, 1.6, .6, 1); }
+    .ui-check-draw input:checked + svg path { transition: stroke-dashoffset .3s .08s ease-out, opacity 0s .08s; }
+  }
+  @media (forced-colors: active) {
+    .ui-check-draw input { appearance: auto; }
+    .ui-check-draw svg { display: none; }
+  }
+  @keyframes ui-check-pop { from { transform: scale(.75) rotate(-8deg); } }
+</style>

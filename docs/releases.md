@@ -52,6 +52,19 @@ Trusted Publishing setzt einen unterstützten GitHub-hosted Runner und hinreiche
 - `.release-please-manifest.json` hält die letzte veröffentlichte Root-Version (`0.5.0`); `bootstrap-sha` begrenzt die erste Commit-Auswertung auf den Umstellungsstand.
 - Beim Merge des Release-PRs erstellt release-please den Tag und die GitHub-Release. Weil Tags mit `GITHUB_TOKEN` keine anderen Workflows auslösen, startet `release-please.yml` anschließend per `workflow_dispatch` (`publish: true`) `.github/workflows/release.yml`. Bei einem PAT-basierten Release-Please-Token löst zusätzlich der Tag-Push `release.yml` aus; die Publikation ist idempotent und über `concurrency` serialisiert.
 
+## GitHub Packages
+
+Jeder Release, der nach npmjs publiziert, spiegelt anschließend **dieselben Tarballs** nach `https://npm.pkg.github.com`. Das macht der Job `github-packages` in `release.yml`: Nur er hat `packages: write`, er nutzt das `GITHUB_TOKEN` des Laufs (kein PAT, kein Secret) und läuft erst nach erfolgreichem npm-Release. Neue Pakete legt GitHub dabei selbst an. Eine npm-Provenance gibt es dort nicht. Schlägt nur dieser Job fehl, reicht „Re-run failed jobs“; identische Versionen werden übersprungen.
+
+Einmalig nach dem ersten Lauf, falls gewünscht: Unter [Packages der Organisation](https://github.com/orgs/kieksme/packages) je Paket → Package settings → Change visibility → **Public**. Neue Pakete sind privat, und public lässt sich **nicht** zurücknehmen. Ob die Organisation öffentliche Pakete erlaubt, steht unter Organization settings → Packages.
+
+**Installieren** aus GitHub Packages braucht immer ein Token, auch bei öffentlichen Paketen: ein Personal Access Token (classic) mit `read:packages`. Ohne Konfiguration kommt weiter alles von npmjs, was für die meisten Verbraucher die einfachere Wahl ist. Wer GitHub Packages nutzt, ergänzt in der `.npmrc`:
+
+```ini
+@kieksme:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+```
+
 ## Ablauf und Schutzgrenzen
 
 - Ein Tag **`0.5.1`** (nackte Version, kein Präfix) triggert den Release; ebensolche Tags lassen sich weiterhin manuell pushen. `workflow_dispatch` mit `publish: true` publiziert den aktuellen `main`-Stand.
